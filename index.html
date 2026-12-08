@@ -1,875 +1,128 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>⚽ World Cup 2026 Live</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-*{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --pitch:#0a2e1a;--grass:#0d3d24;--turf:#134d2e;
-  --gold:#f5c842;--white:#f0f4f0;--muted:#8aaa96;
-  --card:#0f3d22;--live:#e53935;--live-glow:rgba(229,57,53,.3);
-  --done:#4caf70;--up:#5b8c71;--border:#1e5434;--text:#d6ead0;
-}
-
-/* ==========================================
-   MOBILE DEFAULT CSS
-   ========================================== */
-body{font-family:'Inter',sans-serif;background:var(--pitch);color:var(--text);min-height:100vh;max-width:480px;margin:0 auto;padding-bottom:40px; display:flex; flex-direction:column; align-items:center;}
-
-#app-container { width: 100%; max-width: 600px; }
-
-/* HEADER & TABS */
-header{background:var(--grass);padding:13px 15px 10px;border-bottom:2px solid var(--border);position:sticky;top:0;z-index:100; width:100%;}
-.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px; max-width:600px; margin-inline:auto;}
-.logo{display:flex;align-items:center;gap:8px}
-.logo-ball{font-size:24px}
-.logo-text h1{font-size:16px;font-weight:900;color:var(--gold);letter-spacing:-.3px;line-height:1}
-.logo-text p{font-size:10px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:1px}
-.header-actions{display:flex;gap:6px}
-.icon-btn{background:var(--turf);border:1px solid var(--border);color:var(--gold);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:4px;font-weight:600;transition:all .2s;white-space:nowrap}
-.icon-btn:hover{background:#185a36}
-.icon-btn:active{transform:scale(.92)}
-.spin{display:inline-block;line-height:1}
-.spin.go{animation:spin .6s linear}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-.tabs-wrapper { max-width:600px; margin: 0 auto; }
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
-.tabs::-webkit-scrollbar{display:none}
-.tab{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .2s}
-.tab:hover{background:rgba(245,200,66,.1);color:var(--white)}
-.tab.active{background:var(--gold);border-color:var(--gold);color:var(--pitch)}
-
-/* STATUS */
-.status-bar{padding:8px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--grass);width:100%;}
-.status-inner { display:flex; align-items:center; justify-content:space-between; width:100%; max-width:600px; margin:0 auto; }
-.live-indicator{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--live)}
-.live-dot{width:8px;height:8px;background:var(--live);border-radius:50%;animation:pulse 1.5s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 var(--live-glow)}70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.last-upd{font-size:11px;color:var(--muted)}
-
-/* CONTENT */
-.content{padding:12px 15px; width:100%;}
-.matches-grid { display:flex; flex-direction:column; gap:8px;}
-
-/* CÀI ĐẶT MODAL CHUNG */
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:flex-end;justify-content:center; backdrop-filter:blur(3px);}
-.modal-overlay.open{display:flex}
-.modal-box{background:var(--grass);border-radius:18px 18px 0 0;border:1px solid var(--border);border-bottom:none;width:100%;max-width:480px; display:flex; flex-direction:column; overflow:hidden; animation:slideup .3s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow:0 -10px 40px rgba(0,0,0,0.5);}
-@keyframes slideup{from{transform:translateY(80px);opacity:0}to{transform:translateY(0);opacity:1}}
-.modal-title{font-size:16px;font-weight:800;color:var(--gold);margin-bottom:15px;display:flex;justify-content:space-between;align-items:center}
-.modal-close{background:var(--turf);border:none;color:var(--muted);border-radius:8px;padding:6px 12px;font-size:16px;cursor:pointer;transition:all .2s}
-.modal-close:hover{background:var(--card);color:var(--white)}
-
-/* CÀI ĐẶT NGÔN NGỮ & MÚI GIỜ */
-#modal-settings .modal-box { padding: 20px 20px 30px !important; height: auto; max-height: 85vh; overflow-y: auto; }
-.s-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
-.s-section{margin-bottom:20px}
-.opt-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:8px;max-height:250px;overflow-y:auto;}
-.opt-btn{background:var(--turf);border:2px solid var(--border);color:var(--text);border-radius:10px;padding:10px 5px;font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:all .15s}
-.opt-btn:hover{border-color:#3a8256; color:var(--white)}
-.opt-btn.sel{border-color:var(--gold);color:var(--gold);background:#1a5030}
-.tz-list{display:flex;flex-direction:column;gap:6px;max-height:250px;overflow-y:auto; padding-right:5px; overscroll-behavior: contain;}
-.tz-list::-webkit-scrollbar{width:4px}
-.tz-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
-.tz-item{background:var(--turf);border:2px solid var(--border);color:var(--text);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all .15s}
-.tz-item:hover{background:#185a36}
-.tz-item.sel{border-color:var(--gold);color:var(--gold)}
-
-/* MATCH CARD */
-.date-header {font-size: 12px; font-weight: 700; color: var(--gold); text-transform: uppercase; margin: 18px 0 10px 5px; letter-spacing: 0.8px;}
-.match-card{background:var(--card);border-radius:14px;border:1px solid var(--border);margin-bottom:10px;overflow:hidden;cursor:pointer;transition:all .2s; box-shadow:0 4px 10px rgba(0,0,0,0.15)}
-.match-card.live-game{border-color:var(--live);box-shadow:0 0 16px rgba(229,57,53,.2)}
-.match-top{padding:12px 15px 10px}
-.match-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.grp-tag{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-.s-tag{font-size:10px;font-weight:700;padding:3px 9px;border-radius:8px; letter-spacing:0.3px}
-.s-tag.live{background:var(--live);color:#fff;animation:blink 1.5s infinite}
-.s-tag.done{background:rgba(76,175,112,.2);color:var(--done)}
-.s-tag.up{background:rgba(91,140,113,.2);color:var(--up)}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.65}}
-.teams-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
-.team-home{text-align:right}.team-away{text-align:left}
-.t-flag img {width: 36px; height: 36px; object-fit: contain; margin-bottom: 4px; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3))}
-.t-name{font-size:13px;font-weight:700;color:var(--white);line-height:1.2}
-.score-block{text-align:center; padding:0 10px;}
-.score{font-size:28px;font-weight:900;color:var(--gold);letter-spacing:-1px;line-height:1}
-.m-time{font-size:11px;color:var(--muted);margin-top:4px;font-weight:600}
-.m-time.lv{color:var(--live);font-weight:700}
-.match-footer{padding:8px 15px 10px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);background:rgba(0,0,0,.15);gap:5px}
-.venue-txt{font-size:11px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
-
-/* STANDINGS TABLE */
-.standings-wrapper { display: grid; grid-template-columns: 1fr; gap: 15px; }
-.std-card{background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.15)}
-.std-hdr{padding:10px 15px;border-bottom:1px solid var(--border); background:rgba(0,0,0,0.2)}
-.std-grp{font-size:14px;font-weight:800;color:var(--gold);text-transform:uppercase; letter-spacing:0.5px}
-.std-table{width:100%;border-collapse:collapse}
-.std-table th{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;padding:10px;text-align:center;background:rgba(0,0,0,0.1)}
-.std-table th:first-child{text-align:left}
-.std-table td{font-size:13px;padding:12px 10px;text-align:center;border-top:1px solid rgba(30,84,52,.5)}
-.std-table td:first-child{text-align:left}
-.tc{display:flex;align-items:center;gap:10px}
-.rn{font-size:11px;color:var(--muted);width:16px;text-align:right}
-.rn.q{color:var(--done);font-weight:800}
-.pts{font-weight:800;color:var(--gold);font-size:14px;}
-
-/* MODAL CHI TIẾT TRẬN ĐẤU */
-#modal-match-wrapper { height: 88vh; }
-.modal-sticky-header { padding: 18px 18px 0; background: var(--grass); border-bottom: 1px solid var(--border); z-index: 10; flex-shrink: 0; }
-.modal-scroll-body { flex: 1; overflow-y: auto; padding: 18px; padding-bottom: calc(30px + env(safe-area-inset-bottom)); position: relative; scroll-behavior: smooth; overscroll-behavior: none; background: var(--grass); }
-.det-flag img {width: 60px; height: 60px; object-fit: contain; filter:drop-shadow(0 4px 8px rgba(0,0,0,0.3))}
-.det-teams{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px}
-.det-team{flex:1;text-align:center}
-.det-name{font-size:15px;font-weight:700;color:var(--white);margin-top:6px}
-.det-score-wrap{text-align:center}
-.det-score{font-size:42px;font-weight:900;color:var(--gold);letter-spacing:-2px;line-height:1}
-.det-sub{font-size:12px;color:var(--muted);margin-top:5px; font-weight:600}
-.det-sub.lv{color:var(--live);font-weight:800}
-.md-tabs { display: flex; width: 100%; background: rgba(0,0,0,0.2); border-radius: 12px; padding: 4px; margin-bottom: 12px; border: 1px solid var(--border);}
-.md-tab { flex: 1 1 0; text-align: center; padding: 10px 0; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; border-radius: 10px; transition: all 0.2s; white-space: nowrap;}
-.md-tab:hover{color:var(--white)}
-.md-tab.active { color: var(--pitch); background: var(--gold); font-weight: 800;}
-.md-content { display: none; }
-.md-content.active { display: block; animation: tabFadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-@keyframes tabFadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
-
-/* SVG */
-.md-content svg, .lineup-grid svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
-
-/* DIỄN BIẾN */
-.timeline-container { position: relative; margin: 10px 5px; padding-left: 35px; border-left: 2px dashed var(--border); }
-.evt-row { position: relative; margin-bottom: 20px; display: flex; align-items: flex-start; }
-.evt-badge-time { position: absolute; left: -47px; top: 2px; width: 24px; height: 24px; background: var(--turf); border: 2px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: var(--gold); z-index: 2; box-shadow:0 2px 5px rgba(0,0,0,0.3)}
-.evt-badge-time.home-event { border-color: var(--gold); background: #1a5030; }
-.evt-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 15px; flex: 1; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
-.evt-icon-wrapper { font-size: 18px; width: 26px; text-align: center; }
-.evt-main-info { flex: 1; }
-.evt-p-name { font-size: 14px; font-weight: 700; color: var(--white); line-height: 1.4;}
-.evt-p-nation { font-weight: 500; color: var(--muted); font-size: 12px; margin-left: 4px; }
-.evt-p-action { font-size: 12px; color: var(--muted); margin-top: 5px; font-weight: 500; display:flex; align-items:center; gap:5px;}
-.evt-card.home-side { border-left: 5px solid var(--gold); }
-.evt-card.away-side { border-left: 5px solid var(--muted); }
-
-/* THỐNG KÊ */
-.stat-container { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow:0 4px 10px rgba(0,0,0,0.15)}
-.stat-item-block { margin-bottom: 20px; }
-.stat-item-block:last-child { margin-bottom: 0; }
-.stat-labels-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
-.stat-v-home { color: var(--gold); font-size: 14px; font-weight: 800; width: 45px; }
-.stat-v-away { color: var(--white); font-size: 14px; width: 45px; text-align: right; }
-.stat-v-lbl { color: var(--text); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; flex: 1; text-align: center; }
-.stat-bar-graph-bg { height: 8px; background: rgba(0,0,0,0.3); border-radius: 4px; display: flex; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
-.stat-bar-fill-home { background: var(--gold); height: 100%; transition: width 0.5s ease; border-radius: 4px 0 0 4px; }
-.stat-bar-fill-away { background: var(--muted); height: 100%; transition: width 0.5s ease; border-radius: 0 4px 4px 0; margin-left: auto; }
-
-/* ĐỘI HÌNH */
-.lineup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; box-sizing: border-box; }
-.lineup-team-block { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); min-width: 0; }
-.lineup-title-bar { font-size: 11px; font-weight: 800; color: var(--gold); text-align: center; text-transform: uppercase; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
-.player-list-item { display: flex; align-items: center; gap: 6px; padding: 6px 2px; border-bottom: 1px solid rgba(255,255,255,0.03); min-width: 0; }
-.player-list-item:last-child { border-bottom: none; }
-.player-jersey-circle { width: 24px; height: 24px; background: var(--turf); border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: var(--gold); flex-shrink: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.2);}
-.player-name-txt { font-size: 11px; font-weight: 600; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
-.bench-divider-lbl { text-align: center; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 12px 0 8px; padding: 4px 0; background: rgba(0,0,0,0.2); border-radius: 6px; letter-spacing: 0.8px; width: 100%; box-sizing: border-box;}
-
-/* TOAST */
-.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--gold);border:1px solid var(--gold);border-radius:12px;padding:12px 24px;font-size:14px;font-weight:800;color:var(--pitch);z-index:999;transition:transform .4s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,0.4)}
-.toast.show{transform:translateX(-50%) translateY(0)}
-
-
-/* ====================================================================================
-   YÊU CẦU 1: CHẾ ĐỘ MÁY TÍNH (RESPONSIVE DESKTOP >= 1024px)
-   ==================================================================================== */
-@media (min-width: 1024px) {
-  body { max-width: 100%; background-color: #05140a; }
-  #app-container { 
-    max-width: 1400px; 
-    margin: 0 auto; 
-    background: var(--pitch);
-    min-height: 100vh;
-    box-shadow: 0 0 40px rgba(0,0,0,0.7);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  header { 
-    display: flex; 
-    flex-direction: row;
-    align-items: center; 
-    justify-content: space-between; 
-    padding: 15px 40px; 
-    width: 100%;
-    border-bottom: 1px solid var(--border);
-  }
-  .header-top { display: contents; }
-  .logo { order: 1; flex: 1; }
-  .tabs-wrapper { order: 2; flex: 2; display: flex; justify-content: center; width: 100%; }
-  .tabs { gap: 15px; overflow: visible; justify-content: center;}
-  .tab { padding: 10px 24px; font-size: 13px; border-radius: 25px; }
-  .tab:hover { background: rgba(245, 200, 66, 0.1); color: var(--gold); }
-  .header-actions { order: 3; flex: 1; justify-content: flex-end; }
-
-  .status-bar { width: 100%; max-width: 880px; padding: 15px 10px; margin: 0 auto; border-bottom: 1px solid rgba(255,255,255,0.05); background: transparent; }
-
-  .content { width: 100%; padding: 25px 20px; display: flex; justify-content: center; }
-
-  .matches-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; align-items: start; width: 100%; max-width: 800px; }
-  .date-header { grid-column: 1 / -1; font-size: 16px; padding-bottom: 8px; margin-top: 10px; border-bottom: 2px solid var(--border); }
-  .match-card { margin-bottom: 0; border-radius: 16px; }
-  .match-top { padding: 18px 20px; }
-  .t-name { font-size: 15px; }
-  .score { font-size: 34px; }
-  .m-time { font-size: 12px; }
-
-  .standings-wrapper { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; width: 100%; max-width: 900px; }
-
-  .modal-overlay { align-items: center; padding: 20px; backdrop-filter: blur(5px); }
-  .modal-box { margin: auto; border-radius: 20px; border: 1px solid var(--border); animation: zoomIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-  #modal-settings .modal-box { max-width: 480px; padding: 30px !important; }
-  
-  #modal-match-wrapper { 
-    max-width: 700px; 
-    height: 85vh; 
-    border-radius: 20px;
-    display: flex;
-    flex-direction: column;
-  }
-  .modal-sticky-header { padding: 25px 40px 0; }
-  .det-score { font-size: 50px; }
-  .det-name { font-size: 18px; }
-  .det-flag img { width: 70px; height: 70px; }
-
-  #modal-scroll-body { 
-    display: block; 
-    padding: 20px 40px 40px; 
-  }
-  .md-tabs { display: flex; margin-bottom: 20px; } 
-  .md-content { display: none; }
-  .md-content.active { display: block; }
-  
-  .lineup-grid { gap: 15px; }
-  .lineup-team-block { padding: 15px; }
-  .lineup-title-bar { font-size: 12px; padding-bottom: 10px; margin-bottom: 12px; }
-  .player-list-item { gap: 10px; padding: 8px 4px; }
-  .player-name-txt { font-size: 12px; }
-  .bench-divider-lbl { margin: 15px 0 10px; }
-}
-
-@keyframes zoomIn { 
-  from { transform: scale(0.95); opacity: 0; } 
-  to { transform: scale(1); opacity: 1; } 
-}
-
-@media (min-width: 1024px) and (hover: hover) {
-  .match-card { transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
-  .match-card:hover { transform: scale(1.02); box-shadow: 0 10px 25px rgba(0,0,0,0.4); border-color: var(--gold); z-index: 2; }
-  .icon-btn:hover { background: #185a36; }
-  .tz-item:hover { background: #185a36; }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090C10">
+  <meta name="description" content="World Cup 2026 Live Match Center: 104 matches across USA, Canada and Mexico with live scores, 12 group standings, knockout bracket, stats and tactical lineups.">
+  <title>World Cup 2026 — Match Center</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content" id="skip-link">Chuyển đến nội dung chính</a>
 
-<div id="app-container">
-  <header>
-    <div class="header-top">
-      <div class="logo">
-        <span class="logo-ball">⚽</span>
-        <div class="logo-text">
-          <h1 id="app-title">WORLD CUP 2026</h1>
-          <p>USA · Canada · Mexico</p>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a class="brand-link" href="#top" id="brand-home" aria-label="World Cup 2026 Match Center">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M9 6H23V14C23 18.6 19.8 22.3 16 23.3C12.2 22.3 9 18.6 9 14V6Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M9 9H4.5C4.5 13.5 6.3 16.3 9.4 17.4" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
+              <path d="M23 9H27.5C27.5 13.5 25.7 16.3 22.6 17.4" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
+              <path d="M16 23.3V27.5M11 27.5H21" stroke="var(--gold)" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-title">WORLD CUP 2026</span>
+            <span class="brand-hosts">USA / Canada / Mexico</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="primary-nav" aria-label="Tournament views">
+        <div class="nav-tablist" role="tablist" id="main-tablist">
+          <button type="button" role="tab" class="nav-tab is-active" id="tab-matches" data-view="matches" aria-selected="true">Trận đấu</button>
+          <button type="button" role="tab" class="nav-tab" id="tab-live" data-view="live" aria-selected="false">
+            <span class="tab-live-dot" id="nav-live-dot" aria-hidden="true"></span>
+            <span id="tab-live-label">Trực tiếp</span>
+            <span class="tab-count" id="nav-live-count" hidden>0</span>
+          </button>
+          <button type="button" role="tab" class="nav-tab" id="tab-standings" data-view="standings" aria-selected="false">Bảng điểm</button>
+          <button type="button" role="tab" class="nav-tab" id="tab-bracket" data-view="bracket" aria-selected="false">Nhánh đấu</button>
         </div>
-      </div>
-      <div class="header-actions">
-        <button class="icon-btn" onclick="openSettings()" id="lang-btn">🌐 EN</button>
-        <button class="icon-btn" onclick="triggerManualRefresh()"><span class="spin" id="spin-icon">↻</span></button>
-      </div>
-    </div>
-    <div class="tabs-wrapper">
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('today',this)" id="tab-today">All</button>
-        <button class="tab" onclick="switchTab('live',this)" id="tab-live">🔴 Live</button>
-        <button class="tab" onclick="switchTab('upcoming',this)" id="tab-upcoming">Upcoming</button>
-        <button class="tab" onclick="switchTab('results',this)" id="tab-results">Results</button>
-        <button class="tab" onclick="switchTab('standings',this)" id="tab-standings">Standings</button>
+      </nav>
+
+      <div class="header-tools">
+        <button type="button" class="tool-btn" id="theme-btn" aria-label="Chuyển giao diện Sáng/Tối">
+          <span class="tool-icon" id="theme-icon" aria-hidden="true"></span>
+          <span class="tool-label" id="theme-btn-label">Sáng</span>
+        </button>
+        <button type="button" class="tool-btn" id="settings-btn" aria-label="Cài đặt ngôn ngữ và múi giờ">
+          <span class="tool-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+            </svg>
+          </span>
+          <span class="tool-label" id="settings-summary">VI / +7</span>
+        </button>
+        <button type="button" class="tool-btn tool-btn-icon" id="refresh-btn" aria-label="Làm mới dữ liệu">
+          <span class="tool-icon refresh-glyph" id="refresh-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <path d="M21 3v6h-6"/>
+            </svg>
+          </span>
+        </button>
       </div>
     </div>
   </header>
 
-  <div class="status-bar">
-    <div class="status-inner">
-      <div class="live-indicator"><div class="live-dot" id="live-dot-ani"></div><span id="live-count">Live: 0</span></div>
-      <span class="last-upd" id="last-upd">Connecting...</span>
+  <main id="main-content" class="container main-shell" tabindex="-1">
+    <section class="spotlight-strip" id="spotlight-strip" aria-live="polite"></section>
+
+    <section class="toolbar-area" id="toolbar-area" aria-label="Bộ lọc và tìm kiếm"></section>
+
+    <section class="workspace" id="workspace" aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-source" id="footer-source">Nguồn dữ liệu: ESPN FIFA World Cup</span>
+      <span class="footer-sync" id="footer-sync">Đang kết nối dữ liệu...</span>
+    </div>
+  </footer>
+
+  <!-- Match Center Modal -->
+  <div class="modal-backdrop" id="modal-match" role="dialog" aria-modal="true" aria-labelledby="modal-match-title" hidden>
+    <div class="modal-panel modal-panel-match" id="modal-match-panel"></div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" hidden>
+    <div class="modal-panel modal-panel-settings">
+      <div class="modal-head">
+        <h2 class="modal-heading" id="settings-modal-title">Cài đặt hiển thị</h2>
+        <button type="button" class="close-btn" id="close-settings-btn" aria-label="Đóng cài đặt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-group">
+          <h3 class="settings-label" id="set-lang-label">Ngôn ngữ</h3>
+          <div class="lang-options" id="lang-options"></div>
+        </div>
+        <div class="settings-group">
+          <h3 class="settings-label" id="set-theme-label">Giao diện</h3>
+          <div class="theme-options" id="theme-options"></div>
+        </div>
+        <div class="settings-group">
+          <h3 class="settings-label" id="set-tz-label">Múi giờ trận đấu</h3>
+          <div class="tz-options" id="tz-options"></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="content" id="main-content">
-    <div style="text-align:center;padding:40px;color:var(--muted);"><div style="font-size:32px">⚽</div><p id="loading-txt" style="margin-top:12px;font-size:13px">Loading Data...</p></div>
-  </div>
-</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div class="modal-overlay" id="modal-settings" onclick="bgClose(event)">
-  <div class="modal-box" style="padding:18px 15px 36px; background: var(--grass);">
-    <div class="modal-title"><span id="set-title">⚙️ Settings</span><button class="modal-close" onclick="closeModal('modal-settings')">✕</button></div>
-    <div class="s-section">
-      <div class="s-label" id="set-lang">🌍 Language</div>
-      <div class="opt-grid" id="lang-grid"></div>
-    </div>
-    <div class="s-section">
-      <div class="s-label" id="set-tz">🕐 Time Zone</div>
-      <div class="tz-list" id="tz-grid"></div>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="modal-match" onclick="bgClose(event)">
-  <div class="modal-box" id="modal-match-wrapper">
-    </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-// ==========================================
-// 1. DICTIONARY (CHỈ GIỮ LẠI 3 NGÔN NGỮ)
-// ==========================================
-const LANGS = {
-  en: { flag:"🇬🇧", label:"English", tabs: { today:"All", live:"🔴 Live", upcoming:"Upcoming", results:"Results", standings:"Standings" }, status: { liveCount:"Live", syncing:"Syncing...", updated:"Updated", loading:"Loading Tournament Data..." }, empty: { noMatch:"No matches available.", noLive:"No live matches at the moment.", stdLoad:"Standings are being updated..." }, std: { team:"Team", played:"P", gd:"GD", pts:"Pts" }, card: { day:"Date", stadium:"Stadium", upcoming:"UPCOMING" }, modal: { details:"Match Details", events:"Events", stats:"Stats", lineups:"Lineups", loading:"Fetching match details...", fail:"Could not load details.", goal:"Goal", yellowCard:"Yellow Card", redCard:"Red Card", owngoal:"Own Goal", penalty:"Penalty", eventsHeader: "⚡ Key Events", statsHeader: "📊 Match Stats", lineupsHeader: "👕 Lineups" }, inner: { noEvents:"No key events yet.", noStats:"Statistics not available.", noLineups:"Lineups not announced.", bench:"Bench", starters:"Starters" }, stats: { possession:"Possession", shots:"Shots (On Target)", passes:"Total Passes", fouls:"Fouls Committed", corners:"Won Corners" }, settings: { title:"⚙️ Settings", lang:"🌍 Language", tz:"🕐 Time Zone", refreshMsg:"Data refreshed!" } },
-  vi: { flag:"🇻🇳", label:"Tiếng Việt", tabs: { today:"Tất cả", live:"🔴 Trực tiếp", upcoming:"Sắp tới", results:"Kết quả", standings:"Bảng điểm" }, status: { liveCount:"Trực tiếp", syncing:"Đang đồng bộ...", updated:"Cập nhật", loading:"Đang tải dữ liệu giải đấu..." }, empty: { noMatch:"Hiện chưa có trận đấu nào.", noLive:"Hiện không có trận đấu nào đang diễn ra.", stdLoad:"Bảng điểm đang được cập nhật..." }, std: { team:"Đội tuyển", played:"Trận", gd:"H/S", pts:"Điểm" }, card: { day:"Ngày", stadium:"Sân vận động", upcoming:"SẮP ĐÁ" }, modal: { details:"Chi tiết Trận đấu", events:"Diễn biến", stats:"Thống kê", lineups:"Đội hình", loading:"Đang lấy dữ liệu chi tiết...", fail:"Không thể tải dữ liệu.", goal:"Bàn thắng", yellowCard:"Thẻ vàng", redCard:"Thẻ đỏ", owngoal:"Phản lưới nhà", penalty:"Phạt đền", eventsHeader: "⚡ Diễn biến chính", statsHeader: "📊 Thống kê", lineupsHeader: "👕 Đội hình" }, inner: { noEvents:"Chưa có diễn biến nào.", noStats:"Dữ liệu thống kê chưa sẵn sàng.", noLineups:"Đội hình chưa được công bố.", bench:"Dự bị", starters:"Đá chính" }, stats: { possession:"Kiểm soát bóng", shots:"Sút bóng (Trúng đích)", passes:"Tổng đường chuyền", fouls:"Phạm lỗi", corners:"Phạt góc" }, settings: { title:"⚙️ Cài đặt", lang:"🌍 Ngôn ngữ", tz:"🕐 Múi giờ", refreshMsg:"Đã làm mới dữ liệu hệ thống!" } },
-  es: { flag:"🇪🇸", label:"Español", tabs: { today:"Todo", live:"🔴 En vivo", upcoming:"Próximos", results:"Resultados", standings:"Clasificación" }, status: { liveCount:"En vivo", syncing:"Sincronizando...", updated:"Actualizado", loading:"Cargando datos..." }, empty: { noMatch:"No hay partidos disponibles.", noLive:"No hay partidos en vivo.", stdLoad:"Actualizando..." }, std: { team:"Equipo", played:"PJ", gd:"DG", pts:"Pts" }, card: { day:"Fecha", stadium:"Estadio", upcoming:"PRÓXIMO" }, modal: { details:"Detalles del Partido", events:"Eventos", stats:"Estadísticas", lineups:"Alineaciones", loading:"Obteniendo...", fail:"Error al cargar.", goal:"Gol", yellowCard:"Tarjeta Amarilla", redCard:"Tarjeta Roja", owngoal:"Gol en Propia", penalty:"Penalti", eventsHeader: "⚡ Eventos", statsHeader: "📊 Estadísticas", lineupsHeader: "👕 Alineaciones" }, inner: { noEvents:"No hay eventos.", noStats:"No hay estadísticas.", noLineups:"Sin alineación.", bench:"Banquillo", starters:"Titulares" }, stats: { possession:"Posesión", shots:"Tiros (A puerta)", passes:"Pases Totales", fouls:"Faltas", corners:"Córners" }, settings: { title:"⚙️ Ajustes", lang:"🌍 Idioma", tz:"🕐 Zona Horaria", refreshMsg:"¡Actualizado!" } }
-};
-
-let MATCHES = []; 
-let STANDINGS = []; 
-let currLang = 'vi'; 
-let currTz = 7; 
-let currTab = 'today';
-
-const TZS = [
-  {label:'Ho Chi Minh (ICT)', off: 7},
-  {label:'New York (ET)', off: -4},
-  {label:'London (GMT)', off: 0},
-  {label:'Paris / Berlin', off: 2},
-  {label:'Tokyo (JST)', off: 9}
-];
-
-// ==========================================
-// 2. DATA FETCHING LOGIC
-// ==========================================
-async function fetchAllData() {
-  const d = new Date();
-  const t = LANGS[currLang];
-  document.getElementById('last-upd').innerText = t.status.syncing;
-  try {
-    await Promise.all([fetchMatchData(), fetchStandingsData()]);
-    document.getElementById('last-upd').innerText = `${t.status.updated} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-    renderContent();
-  } catch(e) {
-    console.error(e);
-    document.getElementById('last-upd').innerText = "Error...";
-  }
-}
-
-async function fetchMatchData() {
-  const apiUrl = 'https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/scoreboard?dates=20260610-20260720&limit=200';
-  try {
-    const res = await fetch(apiUrl);
-    const data = await res.json();
-    
-    if (data && data.events) {
-      MATCHES = data.events.map(event => {
-        const comp = event.competitions?.[0];
-        const home = comp?.competitors?.find(c => c.homeAway === 'home');
-        const away = comp?.competitors?.find(c => c.homeAway === 'away');
-
-        let status = 'upcoming';
-        const stateStr = event.status?.type?.state;
-        if (stateStr === 'in') status = 'live';
-        if (stateStr === 'post') status = 'results';
-
-        const homeLogo = home?.team?.logo || 'https://a.espncdn.com/i/teamlogos/soccer/500/default-team-logo-500.png';
-        const awayLogo = away?.team?.logo || 'https://a.espncdn.com/i/teamlogos/soccer/500/default-team-logo-500.png';
-
-        return {
-          id: event.id,
-          home: home?.team?.shortDisplayName || home?.team?.name || 'TBD',
-          homeId: home?.team?.id,
-          homeFlag: `<img src="${homeLogo}" alt="Home">`,
-          away: away?.team?.shortDisplayName || away?.team?.name || 'TBD',
-          awayId: away?.team?.id,
-          awayFlag: `<img src="${awayLogo}" alt="Away">`,
-          group: event.season?.slug || 'WC',
-          status: status,
-          homeScore: home?.score || '0',
-          awayScore: away?.score || '0',
-          time: event.status?.displayClock || '',
-          timestamp: event.date ? new Date(event.date).getTime() : 0,
-          venue: comp?.venue?.fullName || null
-        };
-      });
-      MATCHES.sort((a, b) => a.timestamp - b.timestamp);
-    }
-  } catch(e) { console.error("Error fetching match data", e); }
-}
-
-async function fetchStandingsData() {
-  try {
-    const res = await fetch('https://site.api.espn.com/apis/v2/sports/soccer/fifa.world/standings');
-    const data = await res.json();
-    if (data && data.children) {
-      STANDINGS = data.children.map(group => {
-        let teamsArr = [];
-        if (group.standings && group.standings.entries) {
-            teamsArr = group.standings.entries.map(entry => {
-              const getStat = (abbr) => {
-                const s = entry.stats?.find(x => x.abbreviation === abbr);
-                return s ? parseFloat(s.value) : 0;
-              };
-              return {
-                name: entry.team?.shortDisplayName || entry.team?.name || 'Unknown',
-                logo: entry.team?.logos?.[0]?.href || 'https://a.espncdn.com/i/teamlogos/soccer/500/default-team-logo-500.png',
-                gp: getStat('GP'), gd: getStat('GD'), p: getStat('P')
-              };
-            });
-            teamsArr.sort((a, b) => b.p - a.p || b.gd - a.gd);
-        }
-        return { name: group.name, teams: teamsArr };
-      });
-    }
-  } catch(e) { console.error("Error loading standings", e); }
-}
-
-// ==========================================
-// 3. MAIN UI RENDER LOGIC
-// ==========================================
-function renderContent() {
-  const container = document.getElementById('main-content');
-  const t = LANGS[currLang];
-
-  if (currTab === 'standings') {
-    if (STANDINGS.length === 0) {
-      container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted);"><div style="font-size:32px">📊</div><p style="margin-top:12px;font-size:13px">${t.empty.stdLoad}</p></div>`;
-      return;
-    }
-
-    const stdHTML = STANDINGS.map(group => {
-      const rows = group.teams.map((team, idx) => `
-        <tr>
-          <td>
-            <div class="tc"><span class="rn ${idx < 2 ? 'q' : ''}">${idx + 1}</span>
-              <img src="${team.logo}" style="width:18px;height:18px;object-fit:contain">
-              <span style="font-weight:600;color:var(--white)">${team.name}</span>
-            </div>
-          </td>
-          <td>${team.gp}</td><td>${team.gd > 0 ? '+'+team.gd : team.gd}</td><td class="pts">${team.p}</td>
-        </tr>
-      `).join('');
-
-      return `<div class="std-card"><div class="std-hdr"><span class="std-grp">${group.name}</span></div>
-          <table class="std-table"><thead><tr><th>${t.std.team}</th><th width="35">${t.std.played}</th><th width="35">${t.std.gd}</th><th width="35">${t.std.pts}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-    }).join('');
-    
-    container.innerHTML = `<div class="standings-wrapper">${stdHTML}</div>`;
-    return;
-  }
-  
-  let filtered = MATCHES;
-  if(currTab !== 'today') filtered = MATCHES.filter(m => m.status === currTab);
-
-  const liveCount = MATCHES.filter(m => m.status === 'live').length;
-  document.getElementById('live-count').innerText = `${t.status.liveCount}: ${liveCount}`;
-  document.getElementById('live-dot-ani').style.animationPlayState = liveCount > 0 ? 'running' : 'paused';
-
-  if(filtered.length === 0) {
-    let emptyMsg = currTab === 'live' ? t.empty.noLive : t.empty.noMatch;
-    container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted);"><div style="font-size:32px">🏟️</div><p style="margin-top:12px;font-size:13px;line-height:1.6;">${emptyMsg}</p></div>`;
-    return;
-  }
-
-  let lastDateStr = '';
-  
-  const matchesHTML = filtered.map(m => {
-    const isLive = m.status === 'live';
-    const isDone = m.status === 'results';
-    
-    const dateObj = new Date(m.timestamp);
-    const localTime = new Date(dateObj.getTime() + (currTz * 3600000) + (dateObj.getTimezoneOffset() * 60000));
-    const dateStr = `${localTime.getDate()}/${localTime.getMonth()+1}/${localTime.getFullYear()}`;
-    
-    let dateHeaderHtml = '';
-    if (dateStr !== lastDateStr && currTab === 'today') {
-        dateHeaderHtml = `<div class="date-header">${t.card.day} ${dateStr}</div>`;
-        lastDateStr = dateStr;
-    }
-
-    let tag = '', timeDisplay = '', scoreDisplay = '- : -';
-    if(isLive) {
-      tag = `<span class="s-tag live">LIVE</span>`;
-      timeDisplay = `<div class="m-time lv">${m.time}</div>`;
-      scoreDisplay = `${m.homeScore} <span class="score-sep">-</span> ${m.awayScore}`;
-    } else if(isDone) {
-      tag = `<span class="s-tag done">FT</span>`;
-      timeDisplay = `<div class="m-time">Full Time</div>`;
-      scoreDisplay = `${m.homeScore} <span class="score-sep">-</span> ${m.awayScore}`;
-    } else {
-      tag = `<span class="s-tag up">${t.card.upcoming}</span>`;
-      timeDisplay = `<div class="m-time">${String(localTime.getHours()).padStart(2,'0')}:${String(localTime.getMinutes()).padStart(2,'0')}</div>`;
-    }
-
-    return `
-      ${dateHeaderHtml}
-      <div class="match-card ${isLive ? 'live-game' : ''}" onclick="showMatchDetail('${m.id}')">
-        <div class="match-top">
-          <div class="match-meta"><span class="grp-tag">${m.group}</span>${tag}</div>
-          <div class="teams-row">
-            <div class="team-home"><div class="t-flag">${m.homeFlag}</div><div class="t-name">${m.home}</div></div>
-            <div class="score-block"><div class="score">${scoreDisplay}</div>${timeDisplay}</div>
-            <div class="team-away"><div class="t-flag">${m.awayFlag}</div><div class="t-name">${m.away}</div></div>
-          </div>
-        </div>
-        <div class="match-footer"><span class="venue-txt">📍 ${m.venue || t.card.stadium}</span></div>
-      </div>
-    `;
-  }).join('');
-  
-  container.innerHTML = `<div class="matches-grid">${matchesHTML}</div>`;
-}
-
-// ==========================================
-// 4. LỖI UNDEFINED FIX: MATCH DETAILS MODAL
-// ==========================================
-window.showMatchDetail = async function(id) {
-  const m = MATCHES.find(x => x.id === id);
-  if(!m) return;
-  const t = LANGS[currLang];
-  const isLive = m.status === 'live';
-  const scoreDisplay = (m.status !== 'upcoming') ? `${m.homeScore} - ${m.awayScore}` : 'v';
-  
-  const dateObj = new Date(m.timestamp);
-  const localTime = new Date(dateObj.getTime() + (currTz * 3600000) + (dateObj.getTimezoneOffset() * 60000));
-  const timeStr = `${String(localTime.getHours()).padStart(2,'0')}:${String(localTime.getMinutes()).padStart(2,'0')} - ${localTime.getDate()}/${localTime.getMonth()+1}`;
-
-  const wrapper = document.getElementById('modal-match-wrapper');
-
-  const stickyHeaderHTML = `
-    <div class="modal-sticky-header">
-      <div class="modal-title"><span>${t.modal.details}</span><button class="modal-close" onclick="closeModal('modal-match')">✕</button></div>
-      <div style="text-align:center; font-size:12px; color:var(--gold); margin-bottom: 15px;">🕒 ${timeStr}</div>
-      <div class="det-teams">
-        <div class="det-team"><div class="det-flag">${m.homeFlag}</div><div class="det-name">${m.home}</div></div>
-        <div class="det-score-wrap">
-          <div class="det-score">${scoreDisplay}</div>
-          <div class="det-sub ${isLive?'lv':''}">${isLive ? m.time : (m.status==='results'?'FT': t.card.upcoming)}</div>
-        </div>
-        <div class="det-team"><div class="det-flag">${m.awayFlag}</div><div class="det-name">${m.away}</div></div>
-      </div>
-      <div class="md-tabs">
-        <div class="md-tab active" onclick="switchModalTab('events', this)">${t.modal.events}</div>
-        <div class="md-tab" onclick="switchModalTab('stats', this)">${t.modal.stats}</div>
-        <div class="md-tab" onclick="switchModalTab('lineups', this)">${t.modal.lineups}</div>
-      </div>
-    </div>
-  `;
-
-  wrapper.innerHTML = stickyHeaderHTML + `
-    <div class="modal-scroll-body" id="modal-scroll-body">
-      <div style="text-align:center; padding: 40px 0; color:var(--muted);"><span class="spin go">↻</span> ${t.modal.loading}</div>
-    </div>
-  `;
-  document.getElementById('modal-match').classList.add('open');
-
-  try {
-    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/summary?event=${id}`);
-    const summary = await res.json();
-
-    // --- TAB 1: DIỄN BIẾN (LỌC UNDEFINED) ---
-    let eventsHtml = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:30px; border:1px solid var(--border); border-radius:12px;">${t.inner.noEvents}</div>`;
-    if(summary.keyEvents && summary.keyEvents.length > 0) {
-      
-      const matchEvents = summary.keyEvents.filter(evt => {
-          const txt = evt.type?.text?.toLowerCase() || '';
-          return txt.includes('goal') || txt.includes('yellow') || txt.includes('red');
-      });
-      
-      if(matchEvents.length > 0) {
-        eventsHtml = `<div style="display:none;" class="pc-only-title"><h3 style="color:var(--gold); font-size:16px; margin-bottom:15px; border-bottom:1px solid var(--border); padding-bottom:10px;">${t.modal.eventsHeader}</h3></div>`;
-        
-        eventsHtml += `<div class="timeline-container">` + matchEvents.map(evt => {
-          const isHome = evt.team && evt.team.id === m.homeId;
-          const alignClass = isHome ? 'home-side' : 'away-side';
-          const teamName = isHome ? m.home : m.away; 
-          
-          const typeTxt = evt.type?.text?.toLowerCase() || '';
-          let icon = '⚽';
-          let eventLabel = t.modal.goal;
-
-          if(typeTxt.includes('yellow')) { icon = '🟨'; eventLabel = t.modal.yellowCard; }
-          if(typeTxt.includes('red')) { icon = '🟥'; eventLabel = t.modal.redCard; }
-          if(typeTxt.includes('own goal')) { eventLabel = t.modal.owngoal; }
-          if(typeTxt.includes('penalty')) { eventLabel = t.modal.penalty; }
-
-          // Bảo vệ tên cầu thủ, không bao giờ in chữ "undefined"
-          let playerName = t.modal.goal; 
-          if(Array.isArray(evt.participants) && evt.participants.length > 0) {
-              playerName = evt.participants[0]?.athlete?.displayName || evt.participants[0]?.athlete?.shortName || playerName;
-          } else if (evt.shortText) {
-              playerName = evt.shortText.split(',')[0].replace(/Goal! |Yellow Card! |Red Card! /ig, ''); 
-          }
-          if (!playerName || playerName === 'undefined') playerName = 'Player';
-
-          // Bảo vệ tên người kiến tạo
-          let assistHtml = '';
-          if(typeTxt.includes('goal') && Array.isArray(evt.participants) && evt.participants.length > 1) {
-              let assistName = evt.participants[1]?.athlete?.displayName || evt.participants[1]?.athlete?.shortName || '';
-              if (assistName && assistName !== 'undefined') {
-                  assistHtml = `<span style="display:inline-flex; align-items:center; gap:4px; margin-left:8px; border-left:1px solid rgba(255,255,255,0.1); padding-left:8px;">👟 ${assistName}</span>`;
-              }
-          }
-
-          // Bảo vệ phút ghi bàn
-          let clockDisplay = evt.clock?.displayValue || '';
-          if (!clockDisplay || clockDisplay === 'undefined') clockDisplay = '-';
-
-          return `
-            <div class="evt-row">
-              <div class="evt-badge-time ${isHome ? 'home-event' : ''}">${clockDisplay}</div>
-              <div class="evt-card ${alignClass}">
-                <div class="evt-icon-wrapper">${icon}</div>
-                <div class="evt-main-info">
-                  <div class="evt-p-name">${playerName} <span class="evt-p-nation">(${teamName})</span></div>
-                  <div class="evt-p-action">${eventLabel} ${assistHtml}</div>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('') + `</div>`;
-      }
-    }
-
-    // --- TAB 2: THỐNG KÊ ---
-    let statsHtml = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:30px; border:1px solid var(--border); border-radius:12px;">${t.inner.noStats}</div>`;
-    if(summary.boxscore && summary.boxscore.teams && summary.boxscore.teams.length === 2) {
-      const t1 = summary.boxscore.teams[0]; 
-      const t2 = summary.boxscore.teams[1];
-      const t1IsHome = t1.team?.id === m.homeId;
-      const homeStats = t1IsHome ? t1.statistics : t2.statistics;
-      const awayStats = t1IsHome ? t2.statistics : t1.statistics;
-
-      const getStat = (statsArray, key) => {
-          if(!Array.isArray(statsArray)) return '0';
-          const s = statsArray.find(x => x.name === key);
-          return s ? s.displayValue : '0';
-      };
-
-      const hShots = getStat(homeStats, 'totalShots');
-      const hShotsOnTarget = getStat(homeStats, 'shotsOnTarget');
-      const hShotsStr = `${hShots} (${hShotsOnTarget})`;
-
-      const aShots = getStat(awayStats, 'totalShots');
-      const aShotsOnTarget = getStat(awayStats, 'shotsOnTarget');
-      const aShotsStr = `${aShots} (${aShotsOnTarget})`;
-
-      const statItems = [
-        { label: t.stats.possession, hVal: getStat(homeStats, 'possessionPct'), aVal: getStat(awayStats, 'possessionPct') },
-        { label: t.stats.shots, hVal: hShotsStr, aVal: aShotsStr, isShots: true },
-        { label: t.stats.passes, hVal: getStat(homeStats, 'totalPasses'), aVal: getStat(awayStats, 'totalPasses') },
-        { label: t.stats.fouls, hVal: getStat(homeStats, 'foulsCommitted'), aVal: getStat(awayStats, 'foulsCommitted') },
-        { label: t.stats.corners, hVal: getStat(homeStats, 'wonCorners'), aVal: getStat(awayStats, 'wonCorners') }
-      ];
-
-      statsHtml = `<div style="display:none;" class="pc-only-title"><h3 style="color:var(--gold); font-size:16px; margin-bottom:15px; border-bottom:1px solid var(--border); padding-bottom:10px;">${t.modal.statsHeader}</h3></div>`;
-      statsHtml += `<div class="stat-container">` + statItems.map(item => {
-        let hNum = parseInt(item.isShots ? hShots : item.hVal) || 0;
-        let aNum = parseInt(item.isShots ? aShots : item.aVal) || 0;
-        let total = hNum + aNum || 1;
-        let homePct = (hNum / total) * 100;
-        let awayPct = (aNum / total) * 100;
-
-        return `
-          <div class="stat-item-block">
-            <div class="stat-labels-row">
-              <span class="stat-v-home">${item.hVal}</span>
-              <span class="stat-v-lbl">${item.label}</span>
-              <span class="stat-v-away">${item.aVal}</span>
-            </div>
-            <div class="stat-bar-graph-bg">
-              <div class="stat-bar-fill-home" style="width: ${homePct}%"></div>
-              <div class="stat-bar-fill-away" style="width: ${awayPct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join('') + `</div>`;
-    }
-
-    // --- TAB 3: ĐỘI HÌNH ---
-    let lineupsHtml = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:30px; border:1px solid var(--border); border-radius:12px;">${t.inner.noLineups}</div>`;
-    if(summary.rosters && summary.rosters.length === 2) {
-      const t1 = summary.rosters[0];
-      const t2 = summary.rosters[1];
-      const t1IsHome = t1.team?.id === m.homeId;
-      const homeRoster = t1IsHome ? t1.roster : t2.roster;
-      const awayRoster = t1IsHome ? t2.roster : t1.roster;
-
-      const buildRosterHTML = (title, rosterList) => {
-        if(!Array.isArray(rosterList)) return '';
-        let starters = rosterList.filter(p => p.starter).map(p => `
-          <div class="player-list-item">
-            <div class="player-jersey-circle">${p.jersey||'-'}</div>
-            <div class="player-name-txt">${p.athlete?.displayName || 'Unknown'}</div>
-          </div>
-        `).join('');
-
-        let bench = rosterList.filter(p => !p.starter).map(p => `
-          <div class="player-list-item" style="opacity: 0.6;">
-            <div class="player-jersey-circle" style="background:rgba(0,0,0,0.2); color:var(--muted); border-color:transparent;">${p.jersey||'-'}</div>
-            <div class="player-name-txt" style="font-weight:normal;">${p.athlete?.displayName || 'Unknown'}</div>
-          </div>
-        `).join('');
-
-        return `
-          <div class="lineup-team-block">
-            <div class="lineup-title-bar">${title}</div>
-            <div class="bench-divider-lbl" style="background:transparent; color:var(--white); border-bottom:1px dashed rgba(255,255,255,0.1); border-radius:0; margin-top:0">${t.inner.starters}</div>
-            ${starters}
-            <div class="bench-divider-lbl">${t.inner.bench}</div>
-            ${bench}
-          </div>
-        `;
-      };
-
-      lineupsHtml = `<div style="display:none;" class="pc-only-title"><h3 style="color:var(--gold); font-size:16px; margin-bottom:15px; border-bottom:1px solid var(--border); padding-bottom:10px; margin-top:25px;">${t.modal.lineupsHeader}</h3></div>`;
-      lineupsHtml += `
-        <div class="lineup-grid">
-          ${buildRosterHTML(m.home, homeRoster)}
-          ${buildRosterHTML(m.away, awayRoster)}
-        </div>
-      `;
-    }
-
-    // Nạp HTML vào khung body cuộn an toàn
-    const scrollArea = document.getElementById('modal-scroll-body');
-    if (scrollArea) {
-        scrollArea.innerHTML = `
-          <div id="md-events" class="md-content active">${eventsHtml}</div>
-          <div id="md-stats" class="md-content">${statsHtml}</div>
-          <div id="md-lineups" class="md-content">${lineupsHtml}</div>
-        `;
-        
-        // Cập nhật lại tự động hiện tiêu đề riêng nếu đang ở trên PC
-        if(window.innerWidth >= 1024) {
-            document.querySelectorAll('.pc-only-title').forEach(el => el.style.display = 'block');
-        }
-    }
-
-  } catch(e) {
-    console.log("Error loading match details summary:", e);
-    const scrollArea = document.getElementById('modal-scroll-body');
-    if (scrollArea) {
-        scrollArea.innerHTML = `<div style="text-align:center; color:var(--live); font-size:13px; padding:30px;">${t.modal.fail}</div>`;
-    }
-  }
-};
-
-window.switchModalTab = function(tabId, btn) {
-  document.querySelectorAll('.md-tab').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  
-  document.querySelectorAll('.md-content').forEach(c => c.classList.remove('active'));
-  const target = document.getElementById('md-' + tabId);
-  if(target) target.classList.add('active');
-  
-  const scrollArea = document.getElementById('modal-scroll-body');
-  if(scrollArea) scrollArea.scrollTo({ top: 0, behavior: 'smooth' });
-};
-
-// ==========================================
-// 5. CÀI ĐẶT & CHUYỂN TABS CHÍNH
-// ==========================================
-window.switchTab = function(tab, btn) {
-  currTab = tab;
-  document.querySelectorAll('.tabs-wrapper .tab').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  renderContent();
-};
-
-window.openSettings = function() { document.getElementById('modal-settings').classList.add('open'); };
-window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
-window.bgClose = function(e) { if(e.target.classList.contains('modal-overlay')) e.target.classList.remove('open'); };
-
-window.setLang = function(k) { currLang = k; buildSettings(); updateUI(); closeModal('modal-settings'); };
-window.setTz = function(off) { currTz = off; buildSettings(); renderContent(); closeModal('modal-settings'); };
-
-window.triggerManualRefresh = function() {
-  const spin = document.getElementById('spin-icon');
-  spin.classList.add('go');
-  fetchAllData().then(() => { setTimeout(() => spin.classList.remove('go'), 500); showToast(LANGS[currLang].settings.refreshMsg); });
-};
-
-function buildSettings() {
-  document.getElementById('lang-grid').innerHTML = Object.keys(LANGS).map(k => `<button class="opt-btn ${k===currLang?'sel':''}" onclick="setLang('${k}')">${LANGS[k].flag} ${LANGS[k].label}</button>`).join('');
-  document.getElementById('tz-grid').innerHTML = TZS.map(tz => `<div class="tz-item ${tz.off===currTz?'sel':''}" onclick="setTz(${tz.off})"><span>${tz.label}</span><span class="tz-off">UTC${tz.off>=0?'+':''}${tz.off}</span></div>`).join('');
-}
-
-function updateUI() {
-  const t = LANGS[currLang];
-  document.getElementById('set-title').innerText = t.settings.title;
-  document.getElementById('set-lang').innerText = t.settings.lang;
-  document.getElementById('set-tz').innerText = t.settings.tz;
-
-  document.getElementById('lang-btn').innerHTML = `🌐 ${currLang.toUpperCase()}`;
-  document.getElementById('tab-today').innerText = t.tabs.today;
-  document.getElementById('tab-live').innerText = t.tabs.live;
-  document.getElementById('tab-upcoming').innerText = t.tabs.upcoming;
-  document.getElementById('tab-results').innerText = t.tabs.results;
-  document.getElementById('tab-standings').innerText = t.tabs.standings;
-
-  const loadingTxt = document.getElementById('loading-txt');
-  if (loadingTxt) loadingTxt.innerText = t.status.loading;
-  
-  // Update header text in open modal
-  const stickyHeader = document.querySelector('.modal-sticky-header');
-  if(stickyHeader) {
-      const tabs = stickyHeader.querySelectorAll('.md-tab');
-      if(tabs.length === 3) {
-          tabs[0].innerText = t.modal.events;
-          tabs[1].innerText = t.modal.stats;
-          tabs[2].innerText = t.modal.lineups;
-      }
-      const titleSpan = stickyHeader.querySelector('.modal-title span');
-      if(titleSpan) titleSpan.innerText = t.modal.details;
-  }
-  
-  if (MATCHES.length > 0 || STANDINGS.length > 0) renderContent();
-}
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.innerText = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3000);
-}
-
-// Lắng nghe sự kiện thu phóng màn hình để cập nhật layout Modal
-window.addEventListener('resize', () => {
-    const pcTitles = document.querySelectorAll('.pc-only-title');
-    if(window.innerWidth >= 1024) {
-        pcTitles.forEach(el => el.style.display = 'block');
-    } else {
-        pcTitles.forEach(el => el.style.display = 'none');
-    }
-});
-
-document.addEventListener("DOMContentLoaded", () => {
-  buildSettings();
-  updateUI();
-  fetchAllData();
-  setInterval(fetchAllData, 60000); 
-});
-</script>
+  <script src="./app.js" defer></script>
 </body>
 </html>
