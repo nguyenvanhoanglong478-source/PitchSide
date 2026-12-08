@@ -1,35 +1,63 @@
 'use strict';
 
-const API_SCOREBOARD = 'https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/scoreboard?dates=2026&limit=200';
-const API_STANDINGS = 'https://site.api.espn.com/apis/v2/sports/soccer/fifa.world/standings';
-const API_SUMMARY = 'https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/summary?event=';
+const API_SOCCER = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
+const API_STANDINGS_BASE = 'https://site.api.espn.com/apis/v2/sports/soccer';
 const FALLBACK_LOGO = 'https://a.espncdn.com/i/teamlogos/soccer/500/default-team-logo-500.png';
 
 const STORAGE_KEYS = {
-  lang: 'wc26_lang',
-  tz: 'wc26_tz',
-  theme: 'wc26_theme'
+  lang: 'pitchside_lang',
+  tz: 'pitchside_tz',
+  theme: 'pitchside_theme',
+  league: 'pitchside_league'
 };
+
+const LEAGUES = [
+  {
+    slug: 'eng.1',
+    short: 'Premier League',
+    names: { vi: 'Ngoại hạng Anh', en: 'Premier League', es: 'Premier League' },
+    logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/23.png'
+  },
+  {
+    slug: 'esp.1',
+    short: 'LaLiga',
+    names: { vi: 'LaLiga', en: 'LaLiga', es: 'LALIGA' },
+    logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/15.png'
+  },
+  {
+    slug: 'uefa.champions',
+    short: 'UCL',
+    names: { vi: 'Champions League (UCL)', en: 'Champions League', es: 'Champions League' },
+    logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2.png'
+  },
+  {
+    slug: 'fra.1',
+    short: 'Ligue 1',
+    names: { vi: 'Ligue 1 (Pháp)', en: 'Ligue 1', es: 'Ligue 1' },
+    logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/9.png'
+  },
+  {
+    slug: 'ksa.1',
+    short: 'Saudi Pro League',
+    names: { vi: 'Ả Rập (Saudi Pro)', en: 'Saudi Pro League', es: 'Saudi Pro League' },
+    logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2488.png'
+  },
+  {
+    slug: 'ita.1',
+    short: 'Serie A',
+    names: { vi: 'Serie A (Ý)', en: 'Serie A', es: 'Serie A' },
+    logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/12.png'
+  }
+];
 
 const TIMEZONES = [
   { id: 'local', labelKey: 'tzLocal', off: null },
   { id: 'ict', label: 'Ho Chi Minh / Bangkok', off: 7 },
-  { id: 'et', label: 'New York / Toronto (ET)', off: -4 },
-  { id: 'cdt', label: 'Mexico City / Dallas (CDT)', off: -5 },
-  { id: 'pdt', label: 'Los Angeles / Vancouver (PDT)', off: -7 },
-  { id: 'gmt', label: 'London (BST / GMT)', off: 1 },
-  { id: 'cet', label: 'Madrid / Paris (CEST)', off: 2 },
+  { id: 'gmt', label: 'London (GMT / BST)', off: 0 },
+  { id: 'cet', label: 'Madrid / Paris / Milan (CET)', off: 1 },
+  { id: 'ast', label: 'Riyadh (AST)', off: 3 },
+  { id: 'et', label: 'New York (ET)', off: -5 },
   { id: 'jst', label: 'Tokyo / Seoul (JST)', off: 9 }
-];
-
-const ROUND_ORDER = [
-  'group-stage',
-  'round-of-32',
-  'round-of-16',
-  'quarterfinals',
-  'semifinals',
-  '3rd-place-match',
-  'final'
 ];
 
 const LANGS = {
@@ -37,12 +65,12 @@ const LANGS = {
     code: 'VI',
     label: 'Tiếng Việt',
     skip: 'Chuyển đến nội dung chính',
-    hosts: 'Mỹ / Canada / Mexico',
+    brandSub: '6 Giải đấu hàng đầu',
+    allLeagues: 'Tất cả 6 giải',
     nav: {
-      matches: 'Trận đấu',
+      matches: 'Lịch & Kết quả',
       live: 'Trực tiếp',
-      standings: 'Bảng điểm',
-      bracket: 'Nhánh đấu'
+      standings: 'Bảng xếp hạng'
     },
     theme: {
       dark: 'Tối',
@@ -52,37 +80,31 @@ const LANGS = {
     },
     spotlight: {
       liveNow: 'Đang diễn ra',
-      nextMatch: 'Trận sắp tới',
-      championMatch: 'Chung kết giải đấu',
-      matchesStat: 'Trận đấu',
-      teamsStat: 'Đội tuyển',
-      groupsStat: 'Bảng đấu',
-      openMatch: 'Xem chi tiết'
+      nextMatch: 'Trận sắp đá',
+      recentMatch: 'Trận gần nhất',
+      totalStat: 'Trận trong tháng',
+      doneStat: 'Đã kết thúc',
+      upcomingStat: 'Sắp diễn ra'
     },
-    rounds: {
-      all: 'Tất cả vòng',
-      'group-stage': 'Vòng bảng',
-      'round-of-32': 'Vòng 32',
-      'round-of-16': 'Vòng 16',
-      quarterfinals: 'Tứ kết',
-      semifinals: 'Bán kết',
-      '3rd-place-match': 'Tranh hạng 3',
-      final: 'Chung kết',
-      knockoutFinal: 'Chung kết & Hạng 3'
+    timeframe: {
+      week: 'Tuần này',
+      today: 'Hôm nay',
+      month: 'Cả tháng',
+      monthPrefix: 'Tháng',
+      prevMonth: 'Tháng trước',
+      nextMonth: 'Tháng sau'
     },
     filters: {
-      searchPlaceholder: 'Tìm đội tuyển, sân vận động hoặc thành phố...',
+      searchPlaceholder: 'Tìm đội bóng, sân vận động hoặc giải đấu...',
+      teamSearchPlaceholder: 'Tìm đội bóng trong bảng xếp hạng...',
       clearSearch: 'Xóa tìm kiếm',
       statusAll: 'Mọi trạng thái',
       statusUpcoming: 'Sắp diễn ra',
       statusResults: 'Đã kết thúc',
-      sortNewest: 'Mới nhất trước',
       sortOldest: 'Theo lịch thi đấu',
-      allGroups: 'Tất cả 12 bảng',
-      groupPrefix: 'Bảng',
-      bracketFromR16: 'Từ Vòng 16',
-      bracketFull: 'Từ Vòng 32',
-      matchesCount: 'trận'
+      sortNewest: 'Mới nhất trước',
+      matchesCount: 'trận',
+      teamsCount: 'đội'
     },
     card: {
       upcoming: 'Chưa đá',
@@ -99,12 +121,19 @@ const LANGS = {
       w: 'T',
       d: 'H',
       l: 'B',
-      gfga: 'BT:BB',
+      gf: 'BT',
+      ga: 'BB',
       gd: 'HS',
       pts: 'Đ',
-      legendDirect: 'Vào thẳng Vòng 32 (Top 2)',
-      legendThird: 'Nhóm hạng 3 đi tiếp (Top 8)',
-      legendOut: 'Bị loại'
+      zones: {
+        ucl_r16: 'Vào thẳng Vòng 1/8',
+        ucl_group: 'Dự Champions League',
+        ucl_seed: 'Play-off hạt giống',
+        ucl_unseed: 'Play-off nhóm dưới',
+        uel: 'Dự Europa League / Vòng loại UCL',
+        uecl: 'Dự Conference League',
+        rel: 'Nhóm xuống hạng / Bị loại'
+      }
     },
     modal: {
       details: 'Chi tiết trận đấu',
@@ -135,13 +164,11 @@ const LANGS = {
       possession: 'Kiểm soát bóng (%)',
       shots: 'Tổng cú sút (Trúng đích)',
       passes: 'Đường chuyền (Chính xác)',
-      passAcc: 'Tỉ lệ chuyền chính xác',
       corners: 'Phạt góc',
       fouls: 'Phạm lỗi',
       offsides: 'Việt vị',
       saves: 'Cứu thua',
-      yellows: 'Thẻ vàng',
-      reds: 'Thẻ đỏ'
+      yellows: 'Thẻ vàng'
     },
     settings: {
       title: 'Cài đặt hiển thị',
@@ -153,31 +180,32 @@ const LANGS = {
     },
     states: {
       noMatchesTitle: 'Không có trận đấu phù hợp',
-      noMatchesDesc: 'Thử xóa từ khóa tìm kiếm hoặc đổi bộ lọc vòng đấu.',
+      noMatchesDesc: 'Thử chuyển sang "Cả tháng", đổi giải đấu hoặc xóa bộ lọc.',
       noLiveTitle: 'Hiện không có trận nào đang đá',
-      noLiveDesc: 'Các trận đang diễn ra sẽ tự động hiện tại đây và làm mới mỗi phút.',
-      resetFilters: 'Xem tất cả trận',
+      noLiveDesc: 'Các trận đang diễn ra ở 6 giải đấu sẽ hiện tại đây và tự động cập nhật mỗi phút.',
+      showMonth: 'Xem cả tháng này',
+      resetFilters: 'Đặt lại bộ lọc',
       errorTitle: 'Không thể tải dữ liệu giải đấu',
       errorDesc: 'Kiểm tra kết nối mạng rồi nhấn Thử lại.',
       standingsLoading: 'Đang tải bảng xếp hạng...'
     },
     footer: {
-      source: 'Nguồn dữ liệu: ESPN FIFA World Cup',
-      syncing: 'Đang đồng bộ dữ liệu...',
+      source: 'Nguồn dữ liệu: ESPN Football API',
+      syncing: 'Đang đồng bộ 6 giải đấu...',
       updated: 'Cập nhật lúc',
-      syncError: 'Lỗi kết nối API'
+      syncError: 'Lỗi đồng bộ API'
     }
   },
   en: {
     code: 'EN',
     label: 'English',
     skip: 'Skip to main content',
-    hosts: 'USA / Canada / Mexico',
+    brandSub: 'Top 6 Competitions',
+    allLeagues: 'All 6 Leagues',
     nav: {
       matches: 'Matches',
       live: 'Live',
-      standings: 'Standings',
-      bracket: 'Bracket'
+      standings: 'Standings'
     },
     theme: {
       dark: 'Dark',
@@ -188,58 +216,59 @@ const LANGS = {
     spotlight: {
       liveNow: 'Live Now',
       nextMatch: 'Next Kickoff',
-      championMatch: 'Tournament Final',
-      matchesStat: 'Matches',
-      teamsStat: 'Teams',
-      groupsStat: 'Groups',
-      openMatch: 'Match Center'
+      recentMatch: 'Latest Result',
+      totalStat: 'Month Matches',
+      doneStat: 'Finished',
+      upcomingStat: 'Upcoming'
     },
-    rounds: {
-      all: 'All Rounds',
-      'group-stage': 'Group Stage',
-      'round-of-32': 'Round of 32',
-      'round-of-16': 'Round of 16',
-      quarterfinals: 'Quarter-finals',
-      semifinals: 'Semi-finals',
-      '3rd-place-match': '3rd Place',
-      final: 'Final',
-      knockoutFinal: 'Final & 3rd Place'
+    timeframe: {
+      week: 'This Week',
+      today: 'Today',
+      month: 'Full Month',
+      monthPrefix: 'Month',
+      prevMonth: 'Previous month',
+      nextMonth: 'Next month'
     },
     filters: {
-      searchPlaceholder: 'Search team, stadium or host city...',
+      searchPlaceholder: 'Search club, stadium or competition...',
+      teamSearchPlaceholder: 'Filter clubs in table...',
       clearSearch: 'Clear search',
       statusAll: 'All Statuses',
       statusUpcoming: 'Upcoming',
       statusResults: 'Finished',
-      sortNewest: 'Latest First',
       sortOldest: 'Schedule Order',
-      allGroups: 'All 12 Groups',
-      groupPrefix: 'Group',
-      bracketFromR16: 'From Round of 16',
-      bracketFull: 'Full Bracket (R32)',
-      matchesCount: 'matches'
+      sortNewest: 'Latest First',
+      matchesCount: 'matches',
+      teamsCount: 'clubs'
     },
     card: {
       upcoming: 'Scheduled',
       ft: 'Full Time',
-      aet: 'After Extra Time',
+      aet: 'AET',
       pen: 'Penalties',
       penShort: 'pen',
-      stadiumFallback: 'Venue',
+      stadiumFallback: 'Stadium',
       detailsCta: 'Details'
     },
     standings: {
-      team: 'Team',
+      team: 'Club',
       p: 'P',
       w: 'W',
       d: 'D',
       l: 'L',
-      gfga: 'GF:GA',
+      gf: 'GF',
+      ga: 'GA',
       gd: 'GD',
       pts: 'Pts',
-      legendDirect: 'Round of 32 (Top 2)',
-      legendThird: 'Best 8 Third-placed',
-      legendOut: 'Eliminated'
+      zones: {
+        ucl_r16: 'Round of 16 (Top 8)',
+        ucl_group: 'Champions League',
+        ucl_seed: 'Playoffs (Seeded)',
+        ucl_unseed: 'Playoffs (Unseeded)',
+        uel: 'Europa League / UCL Qualifiers',
+        uecl: 'Conference League',
+        rel: 'Relegation / Eliminated'
+      }
     },
     modal: {
       details: 'Match Details',
@@ -263,20 +292,18 @@ const LANGS = {
       retry: 'Retry',
       fail: 'Could not load match details.',
       noEvents: 'No events recorded for this match yet.',
-      noStats: 'Match statistics are not available.',
-      noLineups: 'Lineups have not been announced.'
+      noStats: 'Match statistics are not available yet.',
+      noLineups: 'Lineups have not been announced yet.'
     },
     stats: {
       possession: 'Possession (%)',
       shots: 'Shots (On Target)',
       passes: 'Passes (Accurate)',
-      passAcc: 'Pass Accuracy',
       corners: 'Corners',
       fouls: 'Fouls',
       offsides: 'Offsides',
       saves: 'Saves',
-      yellows: 'Yellow Cards',
-      reds: 'Red Cards'
+      yellows: 'Yellow Cards'
     },
     settings: {
       title: 'Display Settings',
@@ -284,21 +311,22 @@ const LANGS = {
       theme: 'Appearance',
       tz: 'Kickoff Timezone',
       tzLocal: 'Device Local Time',
-      refreshDone: 'Tournament data refreshed'
+      refreshDone: 'All 6 leagues refreshed'
     },
     states: {
-      noMatchesTitle: 'No matching fixtures',
-      noMatchesDesc: 'Clear your search query or select a different tournament round.',
+      noMatchesTitle: 'No fixtures match your filter',
+      noMatchesDesc: 'Switch to Full Month, pick another competition, or clear filters.',
       noLiveTitle: 'No live matches right now',
-      noLiveDesc: 'Matches currently in play appear here and refresh automatically every minute.',
-      resetFilters: 'Show All Matches',
-      errorTitle: 'Unable to load tournament data',
-      errorDesc: 'Check your connection and try again.',
-      standingsLoading: 'Loading standings...'
+      noLiveDesc: 'Live matches across all 6 competitions appear here and update every minute.',
+      showMonth: 'View Full Month',
+      resetFilters: 'Reset Filters',
+      errorTitle: 'Unable to load league data',
+      errorDesc: 'Check your network connection and retry.',
+      standingsLoading: 'Loading table...'
     },
     footer: {
-      source: 'Data source: ESPN FIFA World Cup',
-      syncing: 'Syncing tournament feed...',
+      source: 'Data source: ESPN Football API',
+      syncing: 'Syncing 6 competitions...',
       updated: 'Updated',
       syncError: 'API sync failed'
     }
@@ -307,12 +335,12 @@ const LANGS = {
     code: 'ES',
     label: 'Español',
     skip: 'Ir al contenido principal',
-    hosts: 'EE. UU. / Canadá / México',
+    brandSub: '6 Grandes Ligas',
+    allLeagues: 'Las 6 ligas',
     nav: {
       matches: 'Partidos',
       live: 'En vivo',
-      standings: 'Tablas',
-      bracket: 'Cuadro'
+      standings: 'Tablas'
     },
     theme: {
       dark: 'Oscuro',
@@ -323,36 +351,30 @@ const LANGS = {
     spotlight: {
       liveNow: 'En juego',
       nextMatch: 'Próximo partido',
-      championMatch: 'Final del torneo',
-      matchesStat: 'Partidos',
-      teamsStat: 'Selecciones',
-      groupsStat: 'Grupos',
-      openMatch: 'Ver ficha'
+      recentMatch: 'Último resultado',
+      totalStat: 'Partidos del mes',
+      doneStat: 'Finalizados',
+      upcomingStat: 'Próximos'
     },
-    rounds: {
-      all: 'Todas las fases',
-      'group-stage': 'Fase de Grupos',
-      'round-of-32': 'Dieciseisavos',
-      'round-of-16': 'Octavos',
-      quarterfinals: 'Cuartos',
-      semifinals: 'Semifinales',
-      '3rd-place-match': 'Tercer puesto',
-      final: 'Final',
-      knockoutFinal: 'Final y 3.er puesto'
+    timeframe: {
+      week: 'Esta semana',
+      today: 'Hoy',
+      month: 'Todo el mes',
+      monthPrefix: 'Mes',
+      prevMonth: 'Mes anterior',
+      nextMonth: 'Mes siguiente'
     },
     filters: {
-      searchPlaceholder: 'Buscar selección, estadio o ciudad...',
+      searchPlaceholder: 'Buscar club, estadio o competición...',
+      teamSearchPlaceholder: 'Filtrar clubes en la tabla...',
       clearSearch: 'Limpiar búsqueda',
       statusAll: 'Todos',
       statusUpcoming: 'Próximos',
       statusResults: 'Finalizados',
-      sortNewest: 'Más recientes',
       sortOldest: 'Orden del calendario',
-      allGroups: 'Los 12 grupos',
-      groupPrefix: 'Grupo',
-      bracketFromR16: 'Desde Octavos',
-      bracketFull: 'Cuadro completo (32)',
-      matchesCount: 'partidos'
+      sortNewest: 'Más recientes',
+      matchesCount: 'partidos',
+      teamsCount: 'equipos'
     },
     card: {
       upcoming: 'Programado',
@@ -364,17 +386,24 @@ const LANGS = {
       detailsCta: 'Detalles'
     },
     standings: {
-      team: 'Equipo',
+      team: 'Club',
       p: 'PJ',
       w: 'G',
       d: 'E',
       l: 'P',
-      gfga: 'GF:GC',
+      gf: 'GF',
+      ga: 'GC',
       gd: 'DG',
       pts: 'Pts',
-      legendDirect: 'Dieciseisavos (Top 2)',
-      legendThird: '8 mejores terceros',
-      legendOut: 'Eliminado'
+      zones: {
+        ucl_r16: 'Octavos de final (Top 8)',
+        ucl_group: 'Champions League',
+        ucl_seed: 'Playoffs (Cabeza de serie)',
+        ucl_unseed: 'Playoffs (No cabeza)',
+        uel: 'Europa League / Previa UCL',
+        uecl: 'Conference League',
+        rel: 'Descenso / Eliminado'
+      }
     },
     modal: {
       details: 'Detalles del partido',
@@ -398,20 +427,18 @@ const LANGS = {
       retry: 'Reintentar',
       fail: 'No se pudieron cargar los detalles.',
       noEvents: 'Aún no hay eventos registrados.',
-      noStats: 'Las estadísticas no están disponibles.',
+      noStats: 'Las estadísticas no están disponibles aún.',
       noLineups: 'Las alineaciones aún no están confirmadas.'
     },
     stats: {
       possession: 'Posesión (%)',
       shots: 'Remates (Al arco)',
       passes: 'Pases (Precisos)',
-      passAcc: 'Precisión de pase',
       corners: 'Córners',
       fouls: 'Faltas',
       offsides: 'Fueras de juego',
       saves: 'Atajadas',
-      yellows: 'Tarjetas amarillas',
-      reds: 'Tarjetas rojas'
+      yellows: 'Tarjetas amarillas'
     },
     settings: {
       title: 'Configuración',
@@ -423,38 +450,55 @@ const LANGS = {
     },
     states: {
       noMatchesTitle: 'Sin partidos coincidentes',
-      noMatchesDesc: 'Prueba borrando la búsqueda o cambiando la fase.',
+      noMatchesDesc: 'Prueba cambiar a Todo el mes, elegir otra liga o borrar los filtros.',
       noLiveTitle: 'No hay partidos en vivo ahora',
       noLiveDesc: 'Los encuentros en juego aparecerán aquí y se actualizarán cada minuto.',
-      resetFilters: 'Ver todos los partidos',
+      showMonth: 'Ver todo el mes',
+      resetFilters: 'Restablecer filtros',
       errorTitle: 'No se pudieron cargar los datos',
       errorDesc: 'Comprueba tu conexión e inténtalo de nuevo.',
-      standingsLoading: 'Cargando clasificación...'
+      standingsLoading: 'Cargando tabla...'
     },
     footer: {
-      source: 'Fuente: ESPN FIFA World Cup',
-      syncing: 'Sincronizando datos...',
+      source: 'Fuente: ESPN Football API',
+      syncing: 'Sincronizando 6 ligas...',
       updated: 'Actualizado',
       syncError: 'Error de conexión'
     }
   }
 };
 
+function getCurrentYearMonth() {
+  const now = new Date();
+  return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function shiftYearMonth(ym, deltaMonths) {
+  const year = parseInt(ym.slice(0, 4), 10);
+  const month = parseInt(ym.slice(4, 6), 10) - 1;
+  const d = new Date(year, month + deltaMonths, 1);
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+const VALID_LEAGUES = new Set(['all', ...LEAGUES.map(l => l.slug)]);
+
 const state = {
   lang: loadPref(STORAGE_KEYS.lang, 'vi', v => Boolean(LANGS[v])),
   tzId: loadPref(STORAGE_KEYS.tz, 'ict', v => TIMEZONES.some(t => t.id === v)),
   theme: loadPref(STORAGE_KEYS.theme, 'dark', v => v === 'dark' || v === 'light'),
+  league: loadPref(STORAGE_KEYS.league, 'all', v => VALID_LEAGUES.has(v)),
+  standingsLeague: 'eng.1',
   view: 'matches',
-  roundFilter: 'all',
+  activeMonth: getCurrentYearMonth(),
+  timeframe: 'week',
   statusFilter: 'all',
-  sortOrder: 'newest',
+  sortOrder: 'oldest',
   searchQuery: '',
-  groupFilter: 'all',
-  bracketScope: 'r16',
-  bracketMobileRound: 'final',
+  standingsQuery: '',
+  monthCache: new Map(),
+  standingsCache: new Map(),
+  summaryCache: new Map(),
   matches: [],
-  standings: [],
-  teamGroupMap: {},
   loading: true,
   hasError: false,
   lastUpdated: null,
@@ -462,9 +506,12 @@ const state = {
   modalTab: 'events',
   eventsFilter: 'key',
   lineupTeamSide: 'home',
-  summaryCache: new Map(),
   lastFocusedEl: null
 };
+
+if (state.league !== 'all') {
+  state.standingsLeague = state.league;
+}
 
 function loadPref(key, fallback, validator) {
   try {
@@ -491,6 +538,15 @@ function escapeHtml(value) {
 
 function getTexts() {
   return LANGS[state.lang] || LANGS.vi;
+}
+
+function getLeagueObj(slug) {
+  return LEAGUES.find(l => l.slug === slug) || LEAGUES[0];
+}
+
+function getLeagueName(slug) {
+  const lg = getLeagueObj(slug);
+  return lg.names[state.lang] || lg.short;
 }
 
 function getEffectiveTzOffsetHours() {
@@ -523,6 +579,13 @@ function toZonedParts(timestamp) {
   };
 }
 
+function formatMonthLabel(ym) {
+  const year = ym.slice(0, 4);
+  const month = ym.slice(4, 6);
+  const t = getTexts();
+  return `${t.timeframe.monthPrefix} ${month}/${year}`;
+}
+
 function iconSvg(name) {
   switch (name) {
     case 'sun':
@@ -533,6 +596,10 @@ function iconSvg(name) {
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>';
     case 'close':
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+    case 'chevLeft':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+    case 'chevRight':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
     case 'pin':
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>';
     case 'ball':
@@ -556,24 +623,11 @@ function applyTheme(theme) {
   const t = getTexts();
   const iconEl = document.getElementById('theme-icon');
   const labelEl = document.getElementById('theme-btn-label');
-  if (iconEl) {
-    iconEl.innerHTML = iconSvg(theme === 'dark' ? 'sun' : 'moon');
-  }
-  if (labelEl) {
-    labelEl.textContent = theme === 'dark' ? t.theme.light : t.theme.dark;
-  }
+  if (iconEl) iconEl.innerHTML = iconSvg(theme === 'dark' ? 'sun' : 'moon');
+  if (labelEl) labelEl.textContent = theme === 'dark' ? t.theme.light : t.theme.dark;
 }
 
-function getRoundLabel(slug, groupName) {
-  const t = getTexts();
-  if (slug === 'group-stage' && groupName) {
-    const letter = groupName.replace(/^Group\s+/i, '').trim();
-    return `${t.filters.groupPrefix} ${letter}`;
-  }
-  return t.rounds[slug] || slug;
-}
-
-function parseMatchEvent(ev) {
+function parseMatchEvent(ev, leagueSlug) {
   const comp = ev.competitions?.[0];
   const competitors = comp?.competitors || [];
   const home = competitors.find(c => c.homeAway === 'home') || competitors[0];
@@ -596,8 +650,8 @@ function parseMatchEvent(ev) {
 
   return {
     id: String(ev.id),
+    leagueSlug,
     timestamp: ev.date ? new Date(ev.date).getTime() : 0,
-    roundSlug: ev.season?.slug || 'group-stage',
     status,
     isAet,
     isPens,
@@ -617,116 +671,172 @@ function parseMatchEvent(ev) {
     awayScore: away?.score ?? '',
     awayShootout: away?.shootoutScore ?? null,
     awayWinner: Boolean(away?.winner),
-    venue: venueFull,
-    groupName: ''
+    venue: venueFull
   };
 }
 
-function parseStandings(data) {
-  if (!data || !Array.isArray(data.children)) return [];
-  const teamGroupMap = {};
+function classifyStandingsNote(desc, leagueSlug) {
+  const text = (desc || '').toLowerCase();
+  if (!text) return null;
+  if (text.includes('qualifies for round of 16')) return { css: 'ucl', key: 'ucl_r16' };
+  if (text.includes('playoffs - seeded')) return { css: 'uel', key: 'ucl_seed' };
+  if (text.includes('playoffs - unseeded')) return { css: 'uecl', key: 'ucl_unseed' };
+  if (text.includes('relegat') || text.includes('eliminated')) return { css: 'rel', key: 'rel' };
+  if (text.includes('champions league') && !text.includes('qualifying')) return { css: 'ucl', key: 'ucl_group' };
+  if (text.includes('europa league') || text.includes('champions league qualifying')) return { css: 'uel', key: 'uel' };
+  if (text.includes('conference league')) return { css: 'uecl', key: 'uecl' };
+  return leagueSlug === 'uefa.champions' ? { css: 'uel', key: 'uel' } : null;
+}
 
-  const groups = data.children.map(group => {
-    const entries = group.standings?.entries || [];
-    const teams = entries.map(entry => {
-      const getStatNum = abbr => {
-        const found = entry.stats?.find(s => s.abbreviation === abbr);
-        return found ? Number(found.value) || 0 : 0;
-      };
-      const teamId = String(entry.team?.id || '');
-      if (teamId) {
-        teamGroupMap[teamId] = group.name;
-      }
-      const noteDesc = entry.note?.description || '';
-      let qualType = 'out';
-      if (noteDesc.toLowerCase().includes('advance to round')) qualType = 'direct';
-      else if (noteDesc.toLowerCase().includes('best 8')) qualType = 'third';
+function parseStandingsResponse(data, leagueSlug) {
+  const group = data?.children?.[0];
+  const entries = group?.standings?.entries || [];
+  const zonesFound = new Map();
 
-      return {
-        id: teamId,
-        name: entry.team?.shortDisplayName || entry.team?.displayName || 'Team',
-        abbr: entry.team?.abbreviation || '',
-        logo: entry.team?.logos?.[0]?.href || FALLBACK_LOGO,
-        gp: getStatNum('GP'),
-        w: getStatNum('W'),
-        d: getStatNum('D'),
-        l: getStatNum('L'),
-        gf: getStatNum('F'),
-        ga: getStatNum('A'),
-        gd: getStatNum('GD'),
-        pts: getStatNum('P'),
-        qualType
-      };
-    });
+  const teams = entries.map(entry => {
+    const getStatNum = abbr => {
+      const found = entry.stats?.find(s => s.abbreviation === abbr);
+      return found ? Number(found.value) || 0 : 0;
+    };
+    const zone = classifyStandingsNote(entry.note?.description, leagueSlug);
+    if (zone && !zonesFound.has(zone.key)) {
+      zonesFound.set(zone.key, zone.css);
+    }
 
-    teams.sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
     return {
-      name: group.name,
-      letter: group.name.replace(/^Group\s+/i, '').trim(),
-      teams
+      id: String(entry.team?.id || ''),
+      name: entry.team?.shortDisplayName || entry.team?.displayName || 'Club',
+      abbr: entry.team?.abbreviation || '',
+      logo: entry.team?.logos?.[0]?.href || FALLBACK_LOGO,
+      gp: getStatNum('GP'),
+      w: getStatNum('W'),
+      d: getStatNum('D'),
+      l: getStatNum('L'),
+      gf: getStatNum('F'),
+      ga: getStatNum('A'),
+      gd: getStatNum('GD'),
+      pts: getStatNum('P'),
+      zoneCss: zone ? zone.css : 'none'
     };
   });
 
-  state.teamGroupMap = teamGroupMap;
-  return groups;
+  teams.sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
+  return {
+    name: group?.name || getLeagueName(leagueSlug),
+    teams,
+    zones: Array.from(zonesFound.entries()).map(([key, css]) => ({ key, css }))
+  };
 }
 
-function enrichMatchGroups() {
-  for (const m of state.matches) {
-    if (m.roundSlug === 'group-stage') {
-      m.groupName = state.teamGroupMap[m.homeId] || state.teamGroupMap[m.awayId] || '';
+async function fetchMonthScoreboards(ym, bypassCache = false) {
+  if (!bypassCache && state.monthCache.has(ym)) {
+    state.matches = state.monthCache.get(ym);
+    return;
+  }
+
+  const results = await Promise.allSettled(
+    LEAGUES.map(async lg => {
+      const res = await fetch(`${API_SOCCER}/${lg.slug}/scoreboard?dates=${ym}&limit=200`);
+      if (!res.ok) throw new Error(`${lg.slug} HTTP ${res.status}`);
+      const data = await res.json();
+      const liveLogo = data.leagues?.[0]?.logos?.[0]?.href;
+      if (liveLogo) lg.logo = liveLogo;
+      return (data.events || []).map(ev => parseMatchEvent(ev, lg.slug));
+    })
+  );
+
+  const merged = [];
+  let succeeded = 0;
+  for (const r of results) {
+    if (r.status === 'fulfilled') {
+      succeeded += 1;
+      merged.push(...r.value);
     }
+  }
+
+  if (succeeded === 0) {
+    throw new Error('All 6 league scoreboard requests failed');
+  }
+
+  merged.sort((a, b) => a.timestamp - b.timestamp);
+  state.monthCache.set(ym, merged);
+  if (state.activeMonth === ym) {
+    state.matches = merged;
   }
 }
 
-async function fetchAllData(isManual = false) {
+async function fetchAllStandings(bypassCache = false) {
+  const targets = bypassCache
+    ? LEAGUES
+    : LEAGUES.filter(lg => !state.standingsCache.has(lg.slug));
+
+  if (targets.length === 0) return;
+
+  await Promise.allSettled(
+    targets.map(async lg => {
+      const res = await fetch(`${API_STANDINGS_BASE}/${lg.slug}/standings`);
+      if (!res.ok) throw new Error(`${lg.slug} standings HTTP ${res.status}`);
+      const data = await res.json();
+      state.standingsCache.set(lg.slug, parseStandingsResponse(data, lg.slug));
+    })
+  );
+}
+
+async function loadInitialOrRefresh(isManual = false) {
   const t = getTexts();
   const syncEl = document.getElementById('footer-sync');
   if (syncEl) syncEl.textContent = t.footer.syncing;
 
   try {
-    const [sbRes, stRes] = await Promise.all([
-      fetch(API_SCOREBOARD),
-      fetch(API_STANDINGS)
+    await Promise.all([
+      fetchMonthScoreboards(state.activeMonth, isManual),
+      fetchAllStandings(isManual)
     ]);
 
-    if (!sbRes.ok) throw new Error(`Scoreboard HTTP ${sbRes.status}`);
-    const sbData = await sbRes.json();
-    const stData = stRes.ok ? await stRes.json() : null;
-
-    state.matches = Array.isArray(sbData.events)
-      ? sbData.events.map(parseMatchEvent).sort((a, b) => a.timestamp - b.timestamp)
-      : [];
-
-    if (stData) {
-      state.standings = parseStandings(stData);
-    }
-    enrichMatchGroups();
-
-    const hasLiveOrUpcoming = state.matches.some(m => m.status === 'live' || m.status === 'upcoming');
-    if (state.loading && !hasLiveOrUpcoming) {
-      state.sortOrder = 'newest';
-    } else if (state.loading) {
-      state.sortOrder = 'oldest';
+    if (state.loading && state.activeMonth === getCurrentYearMonth()) {
+      const weekCount = filterByTimeframe(getLeagueScopedMatches(), 'week').length;
+      if (weekCount === 0) state.timeframe = 'month';
     }
 
     state.loading = false;
     state.hasError = false;
     state.lastUpdated = new Date();
-
     updateHeaderAndChrome();
     renderAll();
 
-    if (isManual) {
-      showToast(t.settings.refreshDone);
-    }
+    if (isManual) showToast(t.settings.refreshDone);
   } catch (err) {
-    console.error('Tournament fetch error:', err);
+    console.error('League sync error:', err);
     state.loading = false;
     state.hasError = state.matches.length === 0;
     if (syncEl) syncEl.textContent = t.footer.syncError;
     renderAll();
   }
+}
+
+async function switchMonth(delta) {
+  const nextYm = shiftYearMonth(state.activeMonth, delta);
+  state.activeMonth = nextYm;
+  state.timeframe = nextYm === getCurrentYearMonth() ? 'week' : 'month';
+
+  if (state.monthCache.has(nextYm)) {
+    state.matches = state.monthCache.get(nextYm);
+    renderAll();
+    return;
+  }
+
+  state.loading = true;
+  renderAll();
+  try {
+    await fetchMonthScoreboards(nextYm, false);
+    state.loading = false;
+    state.hasError = false;
+  } catch (err) {
+    console.error('Month switch error:', err);
+    state.loading = false;
+    state.hasError = true;
+  }
+  renderAll();
 }
 
 function updateHeaderAndChrome() {
@@ -736,15 +846,15 @@ function updateHeaderAndChrome() {
   const skipEl = document.getElementById('skip-link');
   if (skipEl) skipEl.textContent = t.skip;
 
-  const hostsEl = document.querySelector('.brand-hosts');
-  if (hostsEl) hostsEl.textContent = t.hosts;
+  const subEl = document.getElementById('brand-sub');
+  if (subEl) subEl.textContent = t.brandSub;
 
   document.getElementById('tab-matches').textContent = t.nav.matches;
   document.getElementById('tab-live-label').textContent = t.nav.live;
   document.getElementById('tab-standings').textContent = t.nav.standings;
-  document.getElementById('tab-bracket').textContent = t.nav.bracket;
 
-  const liveCount = state.matches.filter(m => m.status === 'live').length;
+  const currentLivePool = state.monthCache.get(getCurrentYearMonth()) || state.matches;
+  const liveCount = currentLivePool.filter(m => m.status === 'live').length;
   const countEl = document.getElementById('nav-live-count');
   const dotEl = document.getElementById('nav-live-dot');
   if (countEl) {
@@ -776,16 +886,73 @@ function updateHeaderAndChrome() {
   applyTheme(state.theme);
 }
 
+function renderLeagueBar() {
+  const host = document.getElementById('league-bar');
+  if (!host) return;
+  const t = getTexts();
+  const activeSlug = state.view === 'standings' ? state.standingsLeague : state.league;
+
+  host.innerHTML = `
+    <div class="league-rail" role="tablist" aria-label="${escapeHtml(t.brandSub)}">
+      ${state.view !== 'standings' ? `
+        <button type="button" role="tab" class="league-pill is-text-only ${activeSlug === 'all' ? 'is-active' : ''}" data-select-league="all" aria-selected="${activeSlug === 'all' ? 'true' : 'false'}">
+          <span>${escapeHtml(t.allLeagues)}</span>
+        </button>
+      ` : ''}
+      ${LEAGUES.map(lg => {
+        const isActive = activeSlug === lg.slug;
+        return `
+          <button type="button" role="tab" class="league-pill ${isActive ? 'is-active' : ''}" data-select-league="${escapeHtml(lg.slug)}" aria-selected="${isActive ? 'true' : 'false'}">
+            <span class="league-crest-box" aria-hidden="true">
+              <img class="league-crest-img" src="${escapeHtml(lg.logo)}" alt="" loading="lazy">
+            </span>
+            <span>${escapeHtml(lg.names[state.lang] || lg.short)}</span>
+          </button>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function getLeagueScopedMatches() {
+  if (state.league === 'all') return state.matches;
+  return state.matches.filter(m => m.leagueSlug === state.league);
+}
+
+function filterByTimeframe(list, timeframe) {
+  if (timeframe === 'month') return list;
+  const todayKey = toZonedParts(Date.now()).dateKey;
+  if (timeframe === 'today') {
+    return list.filter(m => toZonedParts(m.timestamp).dateKey === todayKey);
+  }
+  if (timeframe === 'week') {
+    const now = Date.now();
+    const minTs = now - 3 * 86400000;
+    const maxTs = now + 4 * 86400000;
+    return list.filter(m => m.timestamp >= minTs && m.timestamp <= maxTs);
+  }
+  return list;
+}
+
 function pickSpotlightMatch() {
-  if (state.matches.length === 0) return null;
-  const live = state.matches.find(m => m.status === 'live');
+  const pool = getLeagueScopedMatches();
+  if (pool.length === 0) return null;
+
+  const live = pool.find(m => m.status === 'live');
   if (live) return { match: live, mode: 'live' };
 
-  const upcoming = state.matches.find(m => m.status === 'upcoming');
-  if (upcoming) return { match: upcoming, mode: 'upcoming' };
+  const now = Date.now();
+  const upcoming = pool.filter(m => m.status === 'upcoming' && m.timestamp >= now - 3600000);
+  if (upcoming.length > 0) {
+    return { match: upcoming[0], mode: 'upcoming' };
+  }
 
-  const finalMatch = state.matches.find(m => m.roundSlug === 'final') || state.matches[state.matches.length - 1];
-  return { match: finalMatch, mode: 'final' };
+  const finished = pool.filter(m => m.status === 'results');
+  if (finished.length > 0) {
+    return { match: finished[finished.length - 1], mode: 'recent' };
+  }
+
+  return { match: pool[0], mode: 'upcoming' };
 }
 
 function renderSpotlight() {
@@ -798,6 +965,7 @@ function renderSpotlight() {
     return;
   }
 
+  const scoped = getLeagueScopedMatches();
   const pick = pickSpotlightMatch();
   if (!pick) {
     host.innerHTML = '';
@@ -806,9 +974,17 @@ function renderSpotlight() {
 
   const { match: m, mode } = pick;
   const zoned = toZonedParts(m.timestamp);
-  const pillText = mode === 'live'
-    ? t.spotlight.liveNow
-    : (mode === 'upcoming' ? t.spotlight.nextMatch : t.spotlight.championMatch);
+  const lg = getLeagueObj(m.leagueSlug);
+
+  let pillText = t.spotlight.recentMatch;
+  let pillClass = '';
+  if (mode === 'live') {
+    pillText = t.spotlight.liveNow;
+    pillClass = 'is-live';
+  } else if (mode === 'upcoming') {
+    pillText = t.spotlight.nextMatch;
+    pillClass = 'is-upcoming';
+  }
 
   let scoreMain = `${m.homeScore} – ${m.awayScore}`;
   let detailLabel = m.isAet ? t.card.aet : t.card.ft;
@@ -821,14 +997,18 @@ function renderSpotlight() {
     detailLabel = `${m.homeShootout}–${m.awayShootout} ${t.card.penShort}`;
   }
 
-  const totalTeams = state.standings.reduce((acc, g) => acc + g.teams.length, 0) || 48;
-  const totalGroups = state.standings.length || 12;
+  const totalCount = scoped.length;
+  const doneCount = scoped.filter(x => x.status === 'results').length;
+  const upCount = scoped.filter(x => x.status === 'upcoming' || x.status === 'live').length;
 
   host.innerHTML = `
     <button type="button" class="spotlight-match-btn" data-open-match="${escapeHtml(m.id)}">
       <div class="spotlight-meta">
-        <span class="spotlight-pill ${mode === 'live' ? 'is-live' : ''}">${escapeHtml(pillText)}</span>
-        <span>${escapeHtml(getRoundLabel(m.roundSlug, m.groupName))}</span>
+        <span class="spotlight-pill ${pillClass}">${escapeHtml(pillText)}</span>
+        <span class="spotlight-league-tag">
+          <span class="spotlight-league-mini" aria-hidden="true"><img src="${escapeHtml(lg.logo)}" alt=""></span>
+          <span>${escapeHtml(getLeagueName(m.leagueSlug))}</span>
+        </span>
         <span>${escapeHtml(zoned.dateDisplay)}</span>
         <span>${escapeHtml(m.venue || t.card.stadiumFallback)}</span>
       </div>
@@ -849,16 +1029,16 @@ function renderSpotlight() {
     </button>
     <div class="spotlight-facts">
       <div class="fact-cell">
-        <span class="fact-value">${state.matches.length}</span>
-        <span class="fact-label">${escapeHtml(t.spotlight.matchesStat)}</span>
+        <span class="fact-value">${totalCount}</span>
+        <span class="fact-label">${escapeHtml(t.spotlight.totalStat)}</span>
       </div>
       <div class="fact-cell">
-        <span class="fact-value">${totalTeams}</span>
-        <span class="fact-label">${escapeHtml(t.spotlight.teamsStat)}</span>
+        <span class="fact-value">${doneCount}</span>
+        <span class="fact-label">${escapeHtml(t.spotlight.doneStat)}</span>
       </div>
       <div class="fact-cell">
-        <span class="fact-value">${totalGroups}</span>
-        <span class="fact-label">${escapeHtml(t.spotlight.groupsStat)}</span>
+        <span class="fact-value">${upCount}</span>
+        <span class="fact-label">${escapeHtml(t.spotlight.upcomingStat)}</span>
       </div>
     </div>
   `;
@@ -869,20 +1049,8 @@ function renderToolbar() {
   if (!host) return;
   const t = getTexts();
 
-  if (state.view === 'matches' || state.view === 'live') {
-    const roundPills = [
-      { id: 'all', label: t.rounds.all },
-      { id: 'group-stage', label: t.rounds['group-stage'] },
-      { id: 'round-of-32', label: t.rounds['round-of-32'] },
-      { id: 'round-of-16', label: t.rounds['round-of-16'] },
-      { id: 'quarterfinals', label: t.rounds.quarterfinals },
-      { id: 'semifinals', label: t.rounds.semifinals },
-      { id: 'final-group', label: t.rounds.knockoutFinal }
-    ];
-
-    const showStatusSelect = state.view === 'matches';
-    const hasSearch = state.searchQuery.trim().length > 0;
-
+  if (state.view === 'standings') {
+    const hasSearch = state.standingsQuery.trim().length > 0;
     host.innerHTML = `
       <div class="toolbar-top">
         <div class="search-wrap">
@@ -890,71 +1058,83 @@ function renderToolbar() {
           <input
             type="search"
             class="search-input"
-            id="match-search-input"
-            value="${escapeHtml(state.searchQuery)}"
-            placeholder="${escapeHtml(t.filters.searchPlaceholder)}"
-            aria-label="${escapeHtml(t.filters.searchPlaceholder)}"
+            id="standings-search-input"
+            value="${escapeHtml(state.standingsQuery)}"
+            placeholder="${escapeHtml(t.filters.teamSearchPlaceholder)}"
+            aria-label="${escapeHtml(t.filters.teamSearchPlaceholder)}"
           >
-          ${hasSearch ? `<button type="button" class="search-clear" id="clear-search-btn" aria-label="${escapeHtml(t.filters.clearSearch)}">${iconSvg('close')}</button>` : ''}
+          ${hasSearch ? `<button type="button" class="search-clear" id="clear-standings-search-btn" aria-label="${escapeHtml(t.filters.clearSearch)}">${iconSvg('close')}</button>` : ''}
         </div>
-        <div class="toolbar-right">
-          ${showStatusSelect ? `
-            <select class="filter-select" id="status-filter-select" aria-label="${escapeHtml(t.filters.statusAll)}">
-              <option value="all" ${state.statusFilter === 'all' ? 'selected' : ''}>${escapeHtml(t.filters.statusAll)}</option>
-              <option value="upcoming" ${state.statusFilter === 'upcoming' ? 'selected' : ''}>${escapeHtml(t.filters.statusUpcoming)}</option>
-              <option value="results" ${state.statusFilter === 'results' ? 'selected' : ''}>${escapeHtml(t.filters.statusResults)}</option>
-            </select>
-          ` : ''}
-          <select class="filter-select" id="sort-order-select" aria-label="${escapeHtml(t.filters.sortNewest)}">
-            <option value="newest" ${state.sortOrder === 'newest' ? 'selected' : ''}>${escapeHtml(t.filters.sortNewest)}</option>
-            <option value="oldest" ${state.sortOrder === 'oldest' ? 'selected' : ''}>${escapeHtml(t.filters.sortOldest)}</option>
+      </div>
+    `;
+    return;
+  }
+
+  const hasSearch = state.searchQuery.trim().length > 0;
+  const isCurrentMonth = state.activeMonth === getCurrentYearMonth();
+  const timeframeChips = isCurrentMonth
+    ? [
+        { id: 'week', label: t.timeframe.week },
+        { id: 'today', label: t.timeframe.today },
+        { id: 'month', label: t.timeframe.month }
+      ]
+    : [{ id: 'month', label: t.timeframe.month }];
+
+  host.innerHTML = `
+    <div class="toolbar-top">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">${iconSvg('search')}</span>
+        <input
+          type="search"
+          class="search-input"
+          id="match-search-input"
+          value="${escapeHtml(state.searchQuery)}"
+          placeholder="${escapeHtml(t.filters.searchPlaceholder)}"
+          aria-label="${escapeHtml(t.filters.searchPlaceholder)}"
+        >
+        ${hasSearch ? `<button type="button" class="search-clear" id="clear-search-btn" aria-label="${escapeHtml(t.filters.clearSearch)}">${iconSvg('close')}</button>` : ''}
+      </div>
+      <div class="toolbar-right">
+        ${state.view === 'matches' ? `
+          <select class="filter-select" id="status-filter-select" aria-label="${escapeHtml(t.filters.statusAll)}">
+            <option value="all" ${state.statusFilter === 'all' ? 'selected' : ''}>${escapeHtml(t.filters.statusAll)}</option>
+            <option value="upcoming" ${state.statusFilter === 'upcoming' ? 'selected' : ''}>${escapeHtml(t.filters.statusUpcoming)}</option>
+            <option value="results" ${state.statusFilter === 'results' ? 'selected' : ''}>${escapeHtml(t.filters.statusResults)}</option>
           </select>
-        </div>
+        ` : ''}
+        <select class="filter-select" id="sort-order-select" aria-label="${escapeHtml(t.filters.sortOldest)}">
+          <option value="oldest" ${state.sortOrder === 'oldest' ? 'selected' : ''}>${escapeHtml(t.filters.sortOldest)}</option>
+          <option value="newest" ${state.sortOrder === 'newest' ? 'selected' : ''}>${escapeHtml(t.filters.sortNewest)}</option>
+        </select>
       </div>
-      <div class="chip-row" role="group" aria-label="${escapeHtml(t.rounds.all)}">
-        ${roundPills.map(p => `
-          <button type="button" class="filter-chip ${state.roundFilter === p.id ? 'is-active' : ''}" data-round-chip="${p.id}">
-            ${escapeHtml(p.label)}
+    </div>
+    <div class="toolbar-bottom">
+      <div class="chip-row" role="group" aria-label="Timeframe">
+        ${timeframeChips.map(c => `
+          <button type="button" class="filter-chip ${state.timeframe === c.id ? 'is-active' : ''}" data-timeframe-chip="${c.id}">
+            ${escapeHtml(c.label)}
           </button>
         `).join('')}
       </div>
-    `;
-    return;
-  }
-
-  if (state.view === 'standings') {
-    const groupLetters = state.standings.map(g => g.letter);
-    host.innerHTML = `
-      <div class="chip-row" role="group" aria-label="${escapeHtml(t.filters.allGroups)}">
-        <button type="button" class="filter-chip ${state.groupFilter === 'all' ? 'is-active' : ''}" data-group-chip="all">${escapeHtml(t.filters.allGroups)}</button>
-        ${groupLetters.map(l => `
-          <button type="button" class="filter-chip ${state.groupFilter === l ? 'is-active' : ''}" data-group-chip="${escapeHtml(l)}">
-            ${escapeHtml(t.filters.groupPrefix)} ${escapeHtml(l)}
-          </button>
-        `).join('')}
+      <div class="month-stepper">
+        <button type="button" class="month-step-btn" id="prev-month-btn" aria-label="${escapeHtml(t.timeframe.prevMonth)}">${iconSvg('chevLeft')}</button>
+        <span class="month-label">${escapeHtml(formatMonthLabel(state.activeMonth))}</span>
+        <button type="button" class="month-step-btn" id="next-month-btn" aria-label="${escapeHtml(t.timeframe.nextMonth)}">${iconSvg('chevRight')}</button>
       </div>
-    `;
-    return;
-  }
-
-  if (state.view === 'bracket') {
-    host.innerHTML = '';
-  }
+    </div>
+  `;
 }
 
 function getFilteredMatches() {
-  let list = state.matches;
+  let list = getLeagueScopedMatches();
 
   if (state.view === 'live') {
     list = list.filter(m => m.status === 'live');
-  } else if (state.statusFilter !== 'all') {
-    list = list.filter(m => m.status === state.statusFilter);
-  }
-
-  if (state.roundFilter === 'final-group') {
-    list = list.filter(m => m.roundSlug === 'final' || m.roundSlug === '3rd-place-match');
-  } else if (state.roundFilter !== 'all') {
-    list = list.filter(m => m.roundSlug === state.roundFilter);
+  } else {
+    list = filterByTimeframe(list, state.timeframe);
+    if (state.statusFilter !== 'all') {
+      list = list.filter(m => m.status === state.statusFilter);
+    }
   }
 
   const q = state.searchQuery.trim().toLowerCase();
@@ -965,7 +1145,7 @@ function getFilteredMatches() {
       m.homeAbbr.toLowerCase().includes(q) ||
       m.awayAbbr.toLowerCase().includes(q) ||
       m.venue.toLowerCase().includes(q) ||
-      m.groupName.toLowerCase().includes(q)
+      getLeagueName(m.leagueSlug).toLowerCase().includes(q)
     );
   }
 
@@ -977,11 +1157,12 @@ function getFilteredMatches() {
 function renderMatchCard(m) {
   const t = getTexts();
   const zoned = toZonedParts(m.timestamp);
-  const roundText = getRoundLabel(m.roundSlug, m.groupName);
+  const lg = getLeagueObj(m.leagueSlug);
+  const leagueLabel = getLeagueName(m.leagueSlug);
 
   let badgeClass = 'is-up';
   let badgeText = t.card.upcoming;
-  let scoreMain = `${zoned.timeDisplay}`;
+  let scoreMain = zoned.timeDisplay;
   let scoreClass = 'is-upcoming';
   let scoreSub = zoned.shortDate;
   let subClass = '';
@@ -1015,7 +1196,10 @@ function renderMatchCard(m) {
   return `
     <button type="button" class="match-card ${m.status === 'live' ? 'is-live' : ''}" data-open-match="${escapeHtml(m.id)}">
       <div class="match-card-head">
-        <span class="round-label">${escapeHtml(roundText)}</span>
+        <span class="league-tag">
+          <span class="league-tag-icon" aria-hidden="true"><img src="${escapeHtml(lg.logo)}" alt="" loading="lazy"></span>
+          <span class="league-tag-text">${escapeHtml(leagueLabel)}</span>
+        </span>
         <span class="status-badge ${badgeClass}">${escapeHtml(badgeText)}</span>
       </div>
       <div class="match-body">
@@ -1049,12 +1233,15 @@ function renderMatchesWorkspace(workspace) {
 
   if (list.length === 0) {
     const isLiveView = state.view === 'live';
+    const canExpandMonth = !isLiveView && state.timeframe !== 'month' && !state.searchQuery.trim() && state.statusFilter === 'all';
     workspace.innerHTML = `
       <div class="state-panel">
         <div class="state-icon" aria-hidden="true">${iconSvg('empty')}</div>
         <h2 class="state-title">${escapeHtml(isLiveView ? t.states.noLiveTitle : t.states.noMatchesTitle)}</h2>
         <p class="state-desc">${escapeHtml(isLiveView ? t.states.noLiveDesc : t.states.noMatchesDesc)}</p>
-        <button type="button" class="action-btn" id="reset-filters-btn">${escapeHtml(t.states.resetFilters)}</button>
+        ${canExpandMonth
+          ? `<button type="button" class="action-btn" id="expand-month-btn">${escapeHtml(t.states.showMonth)}</button>`
+          : `<button type="button" class="action-btn" id="reset-filters-btn">${escapeHtml(t.states.resetFilters)}</button>`}
       </div>
     `;
     return;
@@ -1092,7 +1279,11 @@ function renderMatchesWorkspace(workspace) {
 
 function renderStandingsWorkspace(workspace) {
   const t = getTexts();
-  if (state.standings.length === 0) {
+  const slug = state.standingsLeague;
+  const lg = getLeagueObj(slug);
+  const tableData = state.standingsCache.get(slug);
+
+  if (!tableData) {
     workspace.innerHTML = `
       <div class="state-panel">
         <div class="state-icon" aria-hidden="true">${iconSvg('empty')}</div>
@@ -1102,216 +1293,78 @@ function renderStandingsWorkspace(workspace) {
     return;
   }
 
-  const groups = state.groupFilter === 'all'
-    ? state.standings
-    : state.standings.filter(g => g.letter === state.groupFilter);
+  const q = state.standingsQuery.trim().toLowerCase();
+  const rowsWithRank = tableData.teams
+    .map((team, idx) => ({ team, rank: idx + 1 }))
+    .filter(({ team }) => !q || team.name.toLowerCase().includes(q) || team.abbr.toLowerCase().includes(q));
 
   workspace.innerHTML = `
-    <div class="standings-legend">
-      <span class="legend-item"><span class="legend-swatch is-direct"></span>${escapeHtml(t.standings.legendDirect)}</span>
-      <span class="legend-item"><span class="legend-swatch is-third"></span>${escapeHtml(t.standings.legendThird)}</span>
-      <span class="legend-item"><span class="legend-swatch is-out"></span>${escapeHtml(t.standings.legendOut)}</span>
-    </div>
-    <div class="standings-grid">
-      ${groups.map(group => `
-        <article class="group-card">
-          <div class="group-card-head">
-            <h2 class="group-title">${escapeHtml(t.filters.groupPrefix)} ${escapeHtml(group.letter)}</h2>
-          </div>
-          <table class="std-table">
-            <thead>
-              <tr>
-                <th scope="col">${escapeHtml(t.standings.team)}</th>
-                <th scope="col">${escapeHtml(t.standings.p)}</th>
-                <th scope="col">${escapeHtml(t.standings.w)}</th>
-                <th scope="col">${escapeHtml(t.standings.d)}</th>
-                <th scope="col">${escapeHtml(t.standings.l)}</th>
-                <th scope="col" class="col-gfga">${escapeHtml(t.standings.gfga)}</th>
-                <th scope="col">${escapeHtml(t.standings.gd)}</th>
-                <th scope="col">${escapeHtml(t.standings.pts)}</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${group.teams.map((team, idx) => {
-                const rankClass = team.qualType === 'direct' ? 'is-direct' : (team.qualType === 'third' ? 'is-third' : '');
-                const gdStr = team.gd > 0 ? `+${team.gd}` : String(team.gd);
-                return `
-                  <tr>
-                    <td>
-                      <div class="team-row-cell">
-                        <span class="rank-pill ${rankClass}">${idx + 1}</span>
-                        <img class="std-crest" src="${escapeHtml(team.logo)}" alt="${escapeHtml(team.name)}" loading="lazy">
-                        <span class="std-team-name">${escapeHtml(team.name)}</span>
-                      </div>
-                    </td>
-                    <td>${team.gp}</td>
-                    <td>${team.w}</td>
-                    <td>${team.d}</td>
-                    <td>${team.l}</td>
-                    <td class="col-gfga">${team.gf}:${team.ga}</td>
-                    <td>${escapeHtml(gdStr)}</td>
-                    <td class="std-pts">${team.pts}</td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        </article>
-      `).join('')}
-    </div>
-  `;
-}
-
-function buildAlignedBracketRounds() {
-  const bySlug = {
-    'round-of-32': state.matches.filter(m => m.roundSlug === 'round-of-32'),
-    'round-of-16': state.matches.filter(m => m.roundSlug === 'round-of-16'),
-    quarterfinals: state.matches.filter(m => m.roundSlug === 'quarterfinals'),
-    semifinals: state.matches.filter(m => m.roundSlug === 'semifinals'),
-    '3rd-place-match': state.matches.filter(m => m.roundSlug === '3rd-place-match'),
-    final: state.matches.filter(m => m.roundSlug === 'final')
-  };
-
-  function alignChildrenToParents(parents, children) {
-    if (!parents.length || !children.length) return children;
-    const used = new Set();
-    const ordered = [];
-
-    for (const p of parents) {
-      const topChild = children.find(c => !used.has(c.id) && (c.homeId === p.homeId || c.awayId === p.homeId));
-      if (topChild) {
-        used.add(topChild.id);
-        ordered.push(topChild);
-      }
-      const bottomChild = children.find(c => !used.has(c.id) && (c.homeId === p.awayId || c.awayId === p.awayId));
-      if (bottomChild) {
-        used.add(bottomChild.id);
-        ordered.push(bottomChild);
-      }
-    }
-
-    for (const c of children) {
-      if (!used.has(c.id)) ordered.push(c);
-    }
-    return ordered;
-  }
-
-  const finalList = bySlug.final;
-  const sfOrdered = alignChildrenToParents(finalList, bySlug.semifinals);
-  const qfOrdered = alignChildrenToParents(sfOrdered, bySlug.quarterfinals);
-  const r16Ordered = alignChildrenToParents(qfOrdered, bySlug['round-of-16']);
-  const r32Ordered = alignChildrenToParents(r16Ordered, bySlug['round-of-32']);
-
-  return {
-    'round-of-32': r32Ordered,
-    'round-of-16': r16Ordered,
-    quarterfinals: qfOrdered,
-    semifinals: sfOrdered,
-    '3rd-place-match': bySlug['3rd-place-match'],
-    final: finalList
-  };
-}
-
-function renderBracketCard(m, isFinal = false) {
-  const t = getTexts();
-  const zoned = toZonedParts(m.timestamp);
-
-  let noteStr = zoned.shortDate;
-  if (m.status === 'live') noteStr = m.clock || t.nav.live;
-  else if (m.isPens && m.homeShootout !== null && m.awayShootout !== null) {
-    noteStr = `${m.homeShootout}–${m.awayShootout} ${t.card.penShort}`;
-  } else if (m.isAet) {
-    noteStr = 'AET';
-  }
-
-  const homeScore = m.status === 'upcoming' ? '–' : m.homeScore;
-  const awayScore = m.status === 'upcoming' ? '–' : m.awayScore;
-
-  return `
-    <button type="button" class="bracket-match-btn ${isFinal ? 'is-final' : ''}" data-open-match="${escapeHtml(m.id)}">
-      <div class="bm-meta">
-        <span>${escapeHtml(zoned.shortDate)}</span>
-        <span class="bm-note">${escapeHtml(noteStr)}</span>
-      </div>
-      <div class="bm-team-row">
-        <span class="bm-team-left">
-          <img class="bm-crest" src="${escapeHtml(m.homeLogo)}" alt="${escapeHtml(m.homeName)}" loading="lazy">
-          <span class="bm-name ${m.homeWinner ? 'is-winner' : ''}">${escapeHtml(m.homeName)}</span>
-        </span>
-        <span class="bm-score ${m.homeWinner ? 'is-winner' : ''}">${escapeHtml(homeScore)}</span>
-      </div>
-      <div class="bm-team-row">
-        <span class="bm-team-left">
-          <img class="bm-crest" src="${escapeHtml(m.awayLogo)}" alt="${escapeHtml(m.awayName)}" loading="lazy">
-          <span class="bm-name ${m.awayWinner ? 'is-winner' : ''}">${escapeHtml(m.awayName)}</span>
-        </span>
-        <span class="bm-score ${m.awayWinner ? 'is-winner' : ''}">${escapeHtml(awayScore)}</span>
-      </div>
-    </button>
-  `;
-}
-
-function renderBracketWorkspace(workspace) {
-  const t = getTexts();
-  const rounds = buildAlignedBracketRounds();
-
-  const desktopCols = state.bracketScope === 'r32'
-    ? ['round-of-32', 'round-of-16', 'quarterfinals', 'semifinals', 'final']
-    : ['round-of-16', 'quarterfinals', 'semifinals', 'final'];
-
-  const mobileTabs = [
-    { id: 'final', label: t.rounds.final },
-    { id: 'semifinals', label: t.rounds.semifinals },
-    { id: 'quarterfinals', label: t.rounds.quarterfinals },
-    { id: 'round-of-16', label: t.rounds['round-of-16'] },
-    { id: 'round-of-32', label: t.rounds['round-of-32'] },
-    { id: '3rd-place-match', label: t.rounds['3rd-place-match'] }
-  ];
-
-  const mobileList = rounds[state.bracketMobileRound] || [];
-
-  workspace.innerHTML = `
-    <div class="bracket-desktop-wrap">
-      <div class="bracket-controls">
-        <div class="bracket-round-pills" role="group" aria-label="${escapeHtml(t.nav.bracket)}">
-          <button type="button" class="filter-chip ${state.bracketScope === 'r16' ? 'is-active' : ''}" data-bracket-scope="r16">${escapeHtml(t.filters.bracketFromR16)}</button>
-          <button type="button" class="filter-chip ${state.bracketScope === 'r32' ? 'is-active' : ''}" data-bracket-scope="r32">${escapeHtml(t.filters.bracketFull)}</button>
-        </div>
-      </div>
-      <div class="bracket-tree ${state.bracketScope === 'r32' ? 'is-full' : ''}">
-        ${desktopCols.map(slug => `
-          <div class="bracket-col">
-            <h2 class="bracket-col-head">${escapeHtml(t.rounds[slug])}</h2>
-            <div class="bracket-col-matches">
-              ${(rounds[slug] || []).map(m => renderBracketCard(m, slug === 'final')).join('')}
-              ${slug === 'final' && rounds['3rd-place-match'].length > 0 ? `
-                <div class="bracket-third-card">
-                  <span class="bracket-third-label">${escapeHtml(t.rounds['3rd-place-match'])}</span>
-                  ${rounds['3rd-place-match'].map(m => renderBracketCard(m, false)).join('')}
-                </div>
-              ` : ''}
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-
-    <div class="bracket-mobile-wrap">
-      <div class="bracket-controls">
-        <div class="bracket-round-pills" role="group" aria-label="${escapeHtml(t.nav.bracket)}">
-          ${mobileTabs.map(tab => `
-            <button type="button" class="filter-chip ${state.bracketMobileRound === tab.id ? 'is-active' : ''}" data-bracket-mobile="${tab.id}">${escapeHtml(tab.label)}</button>
+    <div class="standings-shell">
+      ${tableData.zones.length > 0 ? `
+        <div class="standings-legend">
+          ${tableData.zones.map(z => `
+            <span class="legend-item">
+              <span class="legend-swatch is-${z.css}"></span>
+              <span>${escapeHtml(t.standings.zones[z.key] || z.key)}</span>
+            </span>
           `).join('')}
         </div>
-      </div>
-      <div class="matches-grid">
-        ${mobileList.map(renderMatchCard).join('')}
-      </div>
+      ` : ''}
+      <article class="standings-card">
+        <div class="standings-head">
+          <div class="standings-title-wrap">
+            <span class="league-crest-box" aria-hidden="true"><img class="league-crest-img" src="${escapeHtml(lg.logo)}" alt=""></span>
+            <h2 class="standings-title">${escapeHtml(getLeagueName(slug))}</h2>
+          </div>
+          <span class="standings-count">${rowsWithRank.length} ${escapeHtml(t.filters.teamsCount)}</span>
+        </div>
+        <table class="std-table">
+          <thead>
+            <tr>
+              <th scope="col">${escapeHtml(t.standings.team)}</th>
+              <th scope="col">${escapeHtml(t.standings.p)}</th>
+              <th scope="col">${escapeHtml(t.standings.w)}</th>
+              <th scope="col">${escapeHtml(t.standings.d)}</th>
+              <th scope="col">${escapeHtml(t.standings.l)}</th>
+              <th scope="col" class="col-gf-ga">${escapeHtml(t.standings.gf)}</th>
+              <th scope="col" class="col-gf-ga">${escapeHtml(t.standings.ga)}</th>
+              <th scope="col">${escapeHtml(t.standings.gd)}</th>
+              <th scope="col">${escapeHtml(t.standings.pts)}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsWithRank.map(({ team, rank }) => {
+              const rankClass = team.zoneCss !== 'none' ? `is-${team.zoneCss}` : '';
+              const gdStr = team.gd > 0 ? `+${team.gd}` : String(team.gd);
+              return `
+                <tr>
+                  <td>
+                    <div class="team-row-cell">
+                      <span class="rank-pill ${rankClass}">${rank}</span>
+                      <img class="std-crest" src="${escapeHtml(team.logo)}" alt="${escapeHtml(team.name)}" loading="lazy">
+                      <span class="std-team-name">${escapeHtml(team.name)}</span>
+                    </div>
+                  </td>
+                  <td>${team.gp}</td>
+                  <td>${team.w}</td>
+                  <td>${team.d}</td>
+                  <td>${team.l}</td>
+                  <td class="col-gf-ga">${team.gf}</td>
+                  <td class="col-gf-ga">${team.ga}</td>
+                  <td>${escapeHtml(gdStr)}</td>
+                  <td class="std-pts">${team.pts}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </article>
     </div>
   `;
 }
 
 function renderAll() {
+  renderLeagueBar();
   renderSpotlight();
   renderToolbar();
 
@@ -1347,7 +1400,6 @@ function renderAll() {
   }
 
   if (state.view === 'standings') renderStandingsWorkspace(workspace);
-  else if (state.view === 'bracket') renderBracketWorkspace(workspace);
   else renderMatchesWorkspace(workspace);
 }
 
@@ -1405,16 +1457,12 @@ function parseEventsHtml(summary, match) {
       badgeClass = 'is-sub';
       badgeContent = iconSvg('sub');
       eventLabel = t.modal.sub;
-      if (secondaryPlayer) {
-        subLine = `${t.modal.subOut}: ${secondaryPlayer}`;
-      }
+      if (secondaryPlayer) subLine = `${t.modal.subOut}: ${secondaryPlayer}`;
     } else {
       badgeClass = 'is-goal';
       if (typeLower.includes('own')) eventLabel = t.modal.ownGoal;
       else if (typeLower.includes('penalty')) eventLabel = t.modal.penalty;
-      if (secondaryPlayer) {
-        subLine = `${t.modal.assist}: ${secondaryPlayer}`;
-      }
+      if (secondaryPlayer) subLine = `${t.modal.assist}: ${secondaryPlayer}`;
     }
 
     const detailHtml = subLine
@@ -1438,7 +1486,7 @@ function parseEventsHtml(summary, match) {
 
   return `
     <div class="events-toolbar">
-      <div class="bracket-round-pills" role="group">
+      <div class="chip-row" role="group">
         <button type="button" class="filter-chip ${state.eventsFilter === 'key' ? 'is-active' : ''}" data-events-filter="key">${escapeHtml(t.modal.keyEventsOnly)}</button>
         <button type="button" class="filter-chip ${state.eventsFilter === 'all' ? 'is-active' : ''}" data-events-filter="all">${escapeHtml(t.modal.allEvents)}</button>
       </div>
@@ -1572,6 +1620,10 @@ function shortPitchName(name) {
   return last.length > 11 ? last.slice(0, 10) + '.' : last;
 }
 
+function jerseySafe(val) {
+  return val === undefined || val === null || val === '' ? '-' : String(val);
+}
+
 function buildPitchSvg(rosterList, formationStr, sideClass) {
   const starters = (rosterList || []).filter(p => p.starter);
   if (starters.length === 0) return '';
@@ -1644,10 +1696,6 @@ function buildPitchSvg(rosterList, formationStr, sideClass) {
   `;
 }
 
-function jerseySafe(val) {
-  return val === undefined || val === null || val === '' ? '-' : String(val);
-}
-
 function parseLineupsHtml(summary, match) {
   const t = getTexts();
   const rosters = summary?.rosters;
@@ -1673,7 +1721,7 @@ function parseLineupsHtml(summary, match) {
       <div class="roster-column">
         <div class="roster-team-head">
           <span>${escapeHtml(teamName)}</span>
-          <span class="formation-pill">${escapeHtml(rosterObj.formation || '')}</span>
+          ${rosterObj.formation ? `<span class="formation-pill">${escapeHtml(rosterObj.formation)}</span>` : ''}
         </div>
         <div class="roster-group-label">${escapeHtml(t.modal.starters)}</div>
         <div>
@@ -1741,11 +1789,12 @@ async function openMatchModal(matchId) {
   state.lineupTeamSide = 'home';
 
   const t = getTexts();
+  const lg = getLeagueObj(match.leagueSlug);
   const backdrop = document.getElementById('modal-match');
   const panel = document.getElementById('modal-match-panel');
   const zoned = toZonedParts(match.timestamp);
 
-  let scoreText = match.status === 'upcoming' ? zoned.timeDisplay : `${match.homeScore} – ${match.awayScore}`;
+  const scoreText = match.status === 'upcoming' ? zoned.timeDisplay : `${match.homeScore} – ${match.awayScore}`;
   let subText = t.card.upcoming;
   if (match.status === 'live') subText = match.clock || t.nav.live;
   else if (match.status === 'results') {
@@ -1761,7 +1810,10 @@ async function openMatchModal(matchId) {
   panel.innerHTML = `
     <div class="match-modal-sticky">
       <div class="modal-head">
-        <h2 class="modal-heading" id="modal-match-title">${escapeHtml(getRoundLabel(match.roundSlug, match.groupName))}</h2>
+        <div class="modal-heading-group">
+          <span class="league-crest-box" aria-hidden="true"><img class="league-crest-img" src="${escapeHtml(lg.logo)}" alt=""></span>
+          <h2 class="modal-heading" id="modal-match-title">${escapeHtml(getLeagueName(match.leagueSlug))}</h2>
+        </div>
         <button type="button" class="close-btn" id="close-match-btn" aria-label="Close">
           ${iconSvg('close')}
         </button>
@@ -1802,16 +1854,17 @@ async function openMatchModal(matchId) {
   document.body.classList.add('modal-open');
   document.getElementById('close-match-btn')?.focus();
 
-  if (state.summaryCache.has(matchId)) {
-    renderMatchModalBody(state.summaryCache.get(matchId), match);
+  const cacheKey = `${match.leagueSlug}:${matchId}`;
+  if (state.summaryCache.has(cacheKey)) {
+    renderMatchModalBody(state.summaryCache.get(cacheKey), match);
     return;
   }
 
   try {
-    const res = await fetch(`${API_SUMMARY}${encodeURIComponent(matchId)}`);
+    const res = await fetch(`${API_SOCCER}/${encodeURIComponent(match.leagueSlug)}/summary?event=${encodeURIComponent(matchId)}`);
     if (!res.ok) throw new Error(`Summary HTTP ${res.status}`);
     const summary = await res.json();
-    state.summaryCache.set(matchId, summary);
+    state.summaryCache.set(cacheKey, summary);
     if (state.activeMatchId === matchId) {
       renderMatchModalBody(summary, match);
     }
@@ -1912,22 +1965,23 @@ function bindEvents() {
     const btn = e.target.closest('[data-view]');
     if (!btn) return;
     state.view = btn.dataset.view;
-    updateHeaderAndChrome();
-    renderToolbar();
-    const workspace = document.getElementById('workspace');
-    if (workspace) {
-      if (state.view === 'standings') renderStandingsWorkspace(workspace);
-      else if (state.view === 'bracket') renderBracketWorkspace(workspace);
-      else renderMatchesWorkspace(workspace);
+    if (state.view === 'standings' && state.league !== 'all') {
+      state.standingsLeague = state.league;
     }
+    updateHeaderAndChrome();
+    renderAll();
   });
 
   document.getElementById('brand-home')?.addEventListener('click', e => {
     e.preventDefault();
     state.view = 'matches';
-    state.roundFilter = 'all';
+    state.league = 'all';
+    state.activeMonth = getCurrentYearMonth();
+    state.timeframe = 'week';
     state.statusFilter = 'all';
     state.searchQuery = '';
+    savePref(STORAGE_KEYS.league, 'all');
+    state.matches = state.monthCache.get(state.activeMonth) || state.matches;
     updateHeaderAndChrome();
     renderAll();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1948,11 +2002,27 @@ function bindEvents() {
   document.getElementById('refresh-btn')?.addEventListener('click', async () => {
     const glyph = document.getElementById('refresh-glyph');
     glyph?.classList.add('is-spinning');
-    await fetchAllData(true);
+    await loadInitialOrRefresh(true);
     setTimeout(() => glyph?.classList.remove('is-spinning'), 450);
   });
 
   document.addEventListener('click', e => {
+    const leagueBtn = e.target.closest('[data-select-league]');
+    if (leagueBtn) {
+      const slug = leagueBtn.dataset.selectLeague;
+      if (state.view === 'standings') {
+        state.standingsLeague = slug;
+        state.league = slug;
+        savePref(STORAGE_KEYS.league, slug);
+      } else {
+        state.league = slug;
+        if (slug !== 'all') state.standingsLeague = slug;
+        savePref(STORAGE_KEYS.league, slug);
+      }
+      renderAll();
+      return;
+    }
+
     const openMatchBtn = e.target.closest('[data-open-match]');
     if (openMatchBtn) {
       openMatchModal(openMatchBtn.dataset.openMatch);
@@ -1969,33 +2039,21 @@ function bindEvents() {
       return;
     }
 
-    const roundChip = e.target.closest('[data-round-chip]');
-    if (roundChip) {
-      state.roundFilter = roundChip.dataset.roundChip;
+    const timeframeBtn = e.target.closest('[data-timeframe-chip]');
+    if (timeframeBtn) {
+      state.timeframe = timeframeBtn.dataset.timeframeChip;
       renderToolbar();
       renderMatchesWorkspace(document.getElementById('workspace'));
       return;
     }
 
-    const groupChip = e.target.closest('[data-group-chip]');
-    if (groupChip) {
-      state.groupFilter = groupChip.dataset.groupChip;
-      renderToolbar();
-      renderStandingsWorkspace(document.getElementById('workspace'));
+    if (e.target.closest('#prev-month-btn')) {
+      switchMonth(-1);
       return;
     }
 
-    const bracketScopeBtn = e.target.closest('[data-bracket-scope]');
-    if (bracketScopeBtn) {
-      state.bracketScope = bracketScopeBtn.dataset.bracketScope;
-      renderBracketWorkspace(document.getElementById('workspace'));
-      return;
-    }
-
-    const bracketMobileBtn = e.target.closest('[data-bracket-mobile]');
-    if (bracketMobileBtn) {
-      state.bracketMobileRound = bracketMobileBtn.dataset.bracketMobile;
-      renderBracketWorkspace(document.getElementById('workspace'));
+    if (e.target.closest('#next-month-btn')) {
+      switchMonth(1);
       return;
     }
 
@@ -2007,11 +2065,28 @@ function bindEvents() {
       return;
     }
 
+    if (e.target.closest('#clear-standings-search-btn')) {
+      state.standingsQuery = '';
+      renderToolbar();
+      renderStandingsWorkspace(document.getElementById('workspace'));
+      document.getElementById('standings-search-input')?.focus();
+      return;
+    }
+
+    if (e.target.closest('#expand-month-btn')) {
+      state.timeframe = 'month';
+      renderToolbar();
+      renderMatchesWorkspace(document.getElementById('workspace'));
+      return;
+    }
+
     if (e.target.closest('#reset-filters-btn')) {
       state.view = 'matches';
-      state.roundFilter = 'all';
+      state.league = 'all';
+      state.timeframe = 'month';
       state.statusFilter = 'all';
       state.searchQuery = '';
+      savePref(STORAGE_KEYS.league, 'all');
       updateHeaderAndChrome();
       renderAll();
       return;
@@ -2021,7 +2096,7 @@ function bindEvents() {
       state.loading = true;
       state.hasError = false;
       renderAll();
-      fetchAllData();
+      loadInitialOrRefresh(false);
       return;
     }
 
@@ -2040,7 +2115,7 @@ function bindEvents() {
         tab.setAttribute('aria-selected', active ? 'true' : 'false');
       });
       const match = state.matches.find(m => m.id === state.activeMatchId);
-      const summary = state.summaryCache.get(state.activeMatchId);
+      const summary = state.summaryCache.get(`${match?.leagueSlug}:${state.activeMatchId}`);
       if (match && summary) {
         renderMatchModalBody(summary, match);
         document.getElementById('match-modal-scroll')?.scrollTo({ top: 0 });
@@ -2052,7 +2127,7 @@ function bindEvents() {
     if (eventsFilterBtn && state.activeMatchId) {
       state.eventsFilter = eventsFilterBtn.dataset.eventsFilter;
       const match = state.matches.find(m => m.id === state.activeMatchId);
-      const summary = state.summaryCache.get(state.activeMatchId);
+      const summary = state.summaryCache.get(`${match?.leagueSlug}:${state.activeMatchId}`);
       if (match && summary) renderMatchModalBody(summary, match);
       return;
     }
@@ -2061,7 +2136,7 @@ function bindEvents() {
     if (lineupSideBtn && state.activeMatchId) {
       state.lineupTeamSide = lineupSideBtn.dataset.lineupSide;
       const match = state.matches.find(m => m.id === state.activeMatchId);
-      const summary = state.summaryCache.get(state.activeMatchId);
+      const summary = state.summaryCache.get(`${match?.leagueSlug}:${state.activeMatchId}`);
       if (match && summary) renderMatchModalBody(summary, match);
       return;
     }
@@ -2112,6 +2187,22 @@ function bindEvents() {
         document.getElementById('match-search-input')?.focus();
       }
       renderMatchesWorkspace(document.getElementById('workspace'));
+    } else if (e.target.id === 'standings-search-input') {
+      state.standingsQuery = e.target.value;
+      const clearBtn = document.getElementById('clear-standings-search-btn');
+      if (state.standingsQuery.trim().length > 0 && !clearBtn) {
+        const cursor = e.target.selectionStart;
+        renderToolbar();
+        const freshInput = document.getElementById('standings-search-input');
+        if (freshInput) {
+          freshInput.focus();
+          freshInput.setSelectionRange(cursor, cursor);
+        }
+      } else if (state.standingsQuery.trim().length === 0 && clearBtn) {
+        renderToolbar();
+        document.getElementById('standings-search-input')?.focus();
+      }
+      renderStandingsWorkspace(document.getElementById('workspace'));
     }
   });
 
@@ -2126,9 +2217,7 @@ function bindEvents() {
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      closeModals();
-    }
+    if (e.key === 'Escape') closeModals();
   });
 }
 
@@ -2137,6 +2226,6 @@ document.addEventListener('DOMContentLoaded', () => {
   updateHeaderAndChrome();
   bindEvents();
   renderAll();
-  fetchAllData();
-  setInterval(() => fetchAllData(false), 60000);
+  loadInitialOrRefresh(false);
+  setInterval(() => loadInitialOrRefresh(false), 60000);
 });
