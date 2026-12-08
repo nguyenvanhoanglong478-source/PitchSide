@@ -1,7 +1,9 @@
 'use strict';
 
-const API_SOCCER = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
-const API_STANDINGS_BASE = 'https://site.api.espn.com/apis/v2/sports/soccer';
+const ESPN_HOSTS = [
+  'https://site.api.espn.com',
+  'https://site.web.api.espn.com'
+];
 const FALLBACK_LOGO = 'https://a.espncdn.com/i/teamlogos/soccer/500/default-team-logo-500.png';
 
 const STORAGE_KEYS = {
@@ -499,8 +501,10 @@ const state = {
   standingsCache: new Map(),
   summaryCache: new Map(),
   matches: [],
-  loading: true,
-  hasError: false,
+  matchesLoading: true,
+  matchesError: '',
+  standingsLoading: false,
+  standingsError: '',
   lastUpdated: null,
   activeMatchId: null,
   modalTab: 'events',
@@ -728,34 +732,93 @@ function parseStandingsResponse(data, leagueSlug) {
   };
 }
 
+async function fetchJsonWithTimeout(url, timeoutMs = 12000) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    return await res.json();
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      throw new Error('Request timeout');
+    }
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function fetchJsonResilient(paths, timeoutMs = 12000) {
+  let lastErr = null;
+  for (const path of paths) {
+    for (const host of ESPN_HOSTS) {
+      try {
+        return await fetchJsonWithTimeout(`${host}${path}`, timeoutMs);
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+  }
+  throw lastErr || new Error('Network error');
+}
+
 async function fetchMonthScoreboards(ym, bypassCache = false) {
   if (!bypassCache && state.monthCache.has(ym)) {
     state.matches = state.monthCache.get(ym);
+    state.matchesError = '';
     return;
   }
 
-  const results = await Promise.allSettled(
-    LEAGUES.map(async lg => {
-      const res = await fetch(`${API_SOCCER}/${lg.slug}/scoreboard?dates=${ym}&limit=200`);
-      if (!res.ok) throw new Error(`${lg.slug} HTTP ${res.status}`);
-      const data = await res.json();
-      const liveLogo = data.leagues?.[0]?.logos?.[0]?.href;
-      if (liveLogo) lg.logo = liveLogo;
-      return (data.events || []).map(ev => parseMatchEvent(ev, lg.slug));
-    })
-  );
-
+  const isCurrentMonth = ym === getCurrentYearMonth();
   const merged = [];
   let succeeded = 0;
-  for (const r of results) {
-    if (r.status === 'fulfilled') {
-      succeeded += 1;
-      merged.push(...r.value);
+  let lastErrorMsg = '';
+
+  // Stagger requests in pairs so mobile networks are not saturated with 6+ simultaneous large payloads
+  const batchSize = 2;
+  for (let i = 0; i < LEAGUES.length; i += batchSize) {
+    const batch = LEAGUES.slice(i, i + batchSize);
+    const results = await Promise.allSettled(
+      batch.map(async lg => {
+        const paths = isCurrentMonth
+          ? [
+              `/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${ym}&limit=200`,
+              `/apis/site/v2/sports/soccer/${lg.slug}/scoreboard`
+            ]
+          : [`/apis/site/v2/sports/soccer/${lg.slug}/scoreboard?dates=${ym}&limit=200`];
+
+        const data = await fetchJsonResilient(paths, 12000);
+        const liveLogo = data.leagues?.[0]?.logos?.[0]?.href;
+        if (liveLogo) lg.logo = liveLogo;
+        return (data.events || []).map(ev => parseMatchEvent(ev, lg.slug));
+      })
+    );
+
+    for (const r of results) {
+      if (r.status === 'fulfilled') {
+        succeeded += 1;
+        merged.push(...r.value);
+      } else {
+        lastErrorMsg = r.reason?.message || String(r.reason || 'Failed to fetch');
+      }
+    }
+
+    if (succeeded > 0 && state.activeMonth === ym) {
+      merged.sort((a, b) => a.timestamp - b.timestamp);
+      state.matches = [...merged];
+      state.matchesError = '';
+      if (state.view !== 'standings') {
+        updateHeaderAndChrome();
+        renderAll();
+      }
     }
   }
 
   if (succeeded === 0) {
-    throw new Error('All 6 league scoreboard requests failed');
+    throw new Error(lastErrorMsg || 'All 6 league scoreboard requests failed');
   }
 
   merged.sort((a, b) => a.timestamp - b.timestamp);
@@ -765,21 +828,34 @@ async function fetchMonthScoreboards(ym, bypassCache = false) {
   }
 }
 
-async function fetchAllStandings(bypassCache = false) {
-  const targets = bypassCache
-    ? LEAGUES
-    : LEAGUES.filter(lg => !state.standingsCache.has(lg.slug));
+async function ensureStandingsLoaded(slug, bypassCache = false) {
+  if (!bypassCache && state.standingsCache.has(slug)) {
+    state.standingsLoading = false;
+    state.standingsError = '';
+    if (state.view === 'standings') renderStandingsWorkspace(document.getElementById('workspace'));
+    return;
+  }
 
-  if (targets.length === 0) return;
+  state.standingsLoading = true;
+  state.standingsError = '';
+  if (state.view === 'standings') renderStandingsWorkspace(document.getElementById('workspace'));
 
-  await Promise.allSettled(
-    targets.map(async lg => {
-      const res = await fetch(`${API_STANDINGS_BASE}/${lg.slug}/standings`);
-      if (!res.ok) throw new Error(`${lg.slug} standings HTTP ${res.status}`);
-      const data = await res.json();
-      state.standingsCache.set(lg.slug, parseStandingsResponse(data, lg.slug));
-    })
-  );
+  try {
+    const data = await fetchJsonResilient([`/apis/v2/sports/soccer/${slug}/standings`], 12000);
+    state.standingsCache.set(slug, parseStandingsResponse(data, slug));
+    state.standingsLoading = false;
+    state.standingsError = '';
+    state.lastUpdated = new Date();
+    updateHeaderAndChrome();
+  } catch (err) {
+    console.error(`Standings error (${slug}):`, err);
+    state.standingsLoading = false;
+    state.standingsError = err?.message || 'Failed to fetch';
+  }
+
+  if (state.view === 'standings') {
+    renderStandingsWorkspace(document.getElementById('workspace'));
+  }
 }
 
 async function loadInitialOrRefresh(isManual = false) {
@@ -787,19 +863,25 @@ async function loadInitialOrRefresh(isManual = false) {
   const syncEl = document.getElementById('footer-sync');
   if (syncEl) syncEl.textContent = t.footer.syncing;
 
-  try {
-    await Promise.all([
-      fetchMonthScoreboards(state.activeMonth, isManual),
-      fetchAllStandings(isManual)
-    ]);
+  if (state.view === 'standings') {
+    await ensureStandingsLoaded(state.standingsLeague, isManual);
+    if (isManual && !state.standingsError) showToast(t.settings.refreshDone);
+    // Refresh matches silently in background without blocking standings
+    fetchMonthScoreboards(state.activeMonth, isManual).catch(() => {});
+    return;
+  }
 
-    if (state.loading && state.activeMonth === getCurrentYearMonth()) {
+  const wasInitial = state.matchesLoading;
+  try {
+    await fetchMonthScoreboards(state.activeMonth, isManual);
+
+    if (wasInitial && state.activeMonth === getCurrentYearMonth()) {
       const weekCount = filterByTimeframe(getLeagueScopedMatches(), 'week').length;
       if (weekCount === 0) state.timeframe = 'month';
     }
 
-    state.loading = false;
-    state.hasError = false;
+    state.matchesLoading = false;
+    state.matchesError = '';
     state.lastUpdated = new Date();
     updateHeaderAndChrome();
     renderAll();
@@ -807,8 +889,8 @@ async function loadInitialOrRefresh(isManual = false) {
     if (isManual) showToast(t.settings.refreshDone);
   } catch (err) {
     console.error('League sync error:', err);
-    state.loading = false;
-    state.hasError = state.matches.length === 0;
+    state.matchesLoading = false;
+    state.matchesError = err?.message || 'Failed to fetch';
     if (syncEl) syncEl.textContent = t.footer.syncError;
     renderAll();
   }
@@ -821,20 +903,23 @@ async function switchMonth(delta) {
 
   if (state.monthCache.has(nextYm)) {
     state.matches = state.monthCache.get(nextYm);
+    state.matchesError = '';
     renderAll();
     return;
   }
 
-  state.loading = true;
+  state.matchesLoading = true;
+  state.matchesError = '';
+  state.matches = [];
   renderAll();
   try {
     await fetchMonthScoreboards(nextYm, false);
-    state.loading = false;
-    state.hasError = false;
+    state.matchesLoading = false;
+    state.matchesError = '';
   } catch (err) {
     console.error('Month switch error:', err);
-    state.loading = false;
-    state.hasError = true;
+    state.matchesLoading = false;
+    state.matchesError = err?.message || 'Failed to fetch';
   }
   renderAll();
 }
@@ -960,7 +1045,14 @@ function renderSpotlight() {
   if (!host) return;
   const t = getTexts();
 
-  if (state.loading && state.matches.length === 0) {
+  if (state.view === 'standings') {
+    host.hidden = true;
+    host.innerHTML = '';
+    return;
+  }
+
+  if (state.matchesLoading && state.matches.length === 0) {
+    host.hidden = false;
     host.innerHTML = '<div class="skeleton-line is-mid"></div>';
     return;
   }
@@ -968,9 +1060,12 @@ function renderSpotlight() {
   const scoped = getLeagueScopedMatches();
   const pick = pickSpotlightMatch();
   if (!pick) {
+    host.hidden = true;
     host.innerHTML = '';
     return;
   }
+
+  host.hidden = false;
 
   const { match: m, mode } = pick;
   const zoned = toZonedParts(m.timestamp);
@@ -1228,7 +1323,37 @@ function renderMatchCard(m) {
 }
 
 function renderMatchesWorkspace(workspace) {
+  if (!workspace) return;
   const t = getTexts();
+
+  if (state.matchesLoading && state.matches.length === 0) {
+    workspace.innerHTML = `
+      <div class="skeleton-grid">
+        ${Array.from({ length: 6 }).map(() => `
+          <div class="skeleton-card">
+            <div class="skeleton-line is-short"></div>
+            <div class="skeleton-line is-mid"></div>
+            <div class="skeleton-line"></div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    return;
+  }
+
+  if (state.matchesError && state.matches.length === 0) {
+    workspace.innerHTML = `
+      <div class="state-panel">
+        <div class="state-icon" aria-hidden="true">${iconSvg('empty')}</div>
+        <h2 class="state-title">${escapeHtml(t.states.errorTitle)}</h2>
+        <p class="state-desc">${escapeHtml(t.states.errorDesc)}</p>
+        <code class="state-error-detail">${escapeHtml(state.matchesError)}</code>
+        <button type="button" class="action-btn" id="retry-fetch-btn">${escapeHtml(t.modal.retry)}</button>
+      </div>
+    `;
+    return;
+  }
+
   const list = getFilteredMatches();
 
   if (list.length === 0) {
@@ -1278,10 +1403,37 @@ function renderMatchesWorkspace(workspace) {
 }
 
 function renderStandingsWorkspace(workspace) {
+  if (!workspace) return;
   const t = getTexts();
   const slug = state.standingsLeague;
   const lg = getLeagueObj(slug);
   const tableData = state.standingsCache.get(slug);
+
+  if (!tableData && state.standingsLoading) {
+    workspace.innerHTML = `
+      <div class="standings-shell">
+        <div class="skeleton-card">
+          <div class="skeleton-line is-short"></div>
+          <div class="skeleton-line is-mid"></div>
+          <div class="skeleton-line"></div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (!tableData && state.standingsError) {
+    workspace.innerHTML = `
+      <div class="state-panel">
+        <div class="state-icon" aria-hidden="true">${iconSvg('empty')}</div>
+        <h2 class="state-title">${escapeHtml(t.states.errorTitle)}</h2>
+        <p class="state-desc">${escapeHtml(t.states.errorDesc)}</p>
+        <code class="state-error-detail">${escapeHtml(state.standingsError)}</code>
+        <button type="button" class="action-btn" id="retry-standings-btn">${escapeHtml(t.modal.retry)}</button>
+      </div>
+    `;
+    return;
+  }
 
   if (!tableData) {
     workspace.innerHTML = `
@@ -1370,34 +1522,6 @@ function renderAll() {
 
   const workspace = document.getElementById('workspace');
   if (!workspace) return;
-  const t = getTexts();
-
-  if (state.loading && state.matches.length === 0) {
-    workspace.innerHTML = `
-      <div class="skeleton-grid">
-        ${Array.from({ length: 6 }).map(() => `
-          <div class="skeleton-card">
-            <div class="skeleton-line is-short"></div>
-            <div class="skeleton-line is-mid"></div>
-            <div class="skeleton-line"></div>
-          </div>
-        `).join('')}
-      </div>
-    `;
-    return;
-  }
-
-  if (state.hasError && state.matches.length === 0) {
-    workspace.innerHTML = `
-      <div class="state-panel">
-        <div class="state-icon" aria-hidden="true">${iconSvg('empty')}</div>
-        <h2 class="state-title">${escapeHtml(t.states.errorTitle)}</h2>
-        <p class="state-desc">${escapeHtml(t.states.errorDesc)}</p>
-        <button type="button" class="action-btn" id="retry-fetch-btn">${escapeHtml(t.modal.retry)}</button>
-      </div>
-    `;
-    return;
-  }
 
   if (state.view === 'standings') renderStandingsWorkspace(workspace);
   else renderMatchesWorkspace(workspace);
@@ -1861,9 +1985,9 @@ async function openMatchModal(matchId) {
   }
 
   try {
-    const res = await fetch(`${API_SOCCER}/${encodeURIComponent(match.leagueSlug)}/summary?event=${encodeURIComponent(matchId)}`);
-    if (!res.ok) throw new Error(`Summary HTTP ${res.status}`);
-    const summary = await res.json();
+    const summary = await fetchJsonResilient([
+      `/apis/site/v2/sports/soccer/${encodeURIComponent(match.leagueSlug)}/summary?event=${encodeURIComponent(matchId)}`
+    ], 12000);
     state.summaryCache.set(cacheKey, summary);
     if (state.activeMatchId === matchId) {
       renderMatchModalBody(summary, match);
@@ -1876,6 +2000,7 @@ async function openMatchModal(matchId) {
         scrollEl.innerHTML = `
           <div class="state-panel">
             <p class="state-desc">${escapeHtml(t.modal.fail)}</p>
+            <code class="state-error-detail">${escapeHtml(err?.message || 'Network error')}</code>
             <button type="button" class="action-btn" data-retry-match="${escapeHtml(matchId)}">${escapeHtml(t.modal.retry)}</button>
           </div>
         `;
@@ -1970,6 +2095,14 @@ function bindEvents() {
     }
     updateHeaderAndChrome();
     renderAll();
+    if (state.view === 'standings') {
+      ensureStandingsLoaded(state.standingsLeague, false);
+    } else if (state.matches.length === 0 && !state.matchesLoading) {
+      state.matchesLoading = true;
+      state.matchesError = '';
+      renderAll();
+      loadInitialOrRefresh(false);
+    }
   });
 
   document.getElementById('brand-home')?.addEventListener('click', e => {
@@ -2014,12 +2147,14 @@ function bindEvents() {
         state.standingsLeague = slug;
         state.league = slug;
         savePref(STORAGE_KEYS.league, slug);
+        renderAll();
+        ensureStandingsLoaded(slug, false);
       } else {
         state.league = slug;
         if (slug !== 'all') state.standingsLeague = slug;
         savePref(STORAGE_KEYS.league, slug);
+        renderAll();
       }
-      renderAll();
       return;
     }
 
@@ -2093,10 +2228,15 @@ function bindEvents() {
     }
 
     if (e.target.closest('#retry-fetch-btn')) {
-      state.loading = true;
-      state.hasError = false;
+      state.matchesLoading = true;
+      state.matchesError = '';
       renderAll();
-      loadInitialOrRefresh(false);
+      loadInitialOrRefresh(true);
+      return;
+    }
+
+    if (e.target.closest('#retry-standings-btn')) {
+      ensureStandingsLoaded(state.standingsLeague, true);
       return;
     }
 

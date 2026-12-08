@@ -603,6 +603,10 @@ img {
   padding: 16px;
 }
 
+.spotlight-strip[hidden] {
+  display: none;
+}
+
 @media (min-width: 900px) {
   .spotlight-strip {
     grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
@@ -1522,6 +1526,7 @@ img {
 
 .modal-panel-match {
   max-width: 820px;
+  height: 90vh;
   height: 90dvh;
   max-height: 820px;
 }
@@ -2281,6 +2286,18 @@ img {
   font-size: 14px;
   color: var(--text-muted);
   max-width: 44ch;
+}
+
+.state-error-detail {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
 }
 
 .action-btn {
