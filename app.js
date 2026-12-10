@@ -1889,8 +1889,54 @@ function renderStandingsWorkspace(workspace) {
   `;
 }
 
+function renderBackdropMarquee() {
+  const wall = document.getElementById('bg-marquee-wall');
+  if (!wall || wall.dataset.ready === '1') return;
+  wall.dataset.ready = '1';
+
+  const rowConfigs = [
+    { dir: 'is-left', dur: '56s', shift: 0, offset: false },
+    { dir: 'is-right', dur: '64s', shift: 2, offset: true },
+    { dir: 'is-left', dur: '72s', shift: 4, offset: false },
+    { dir: 'is-right', dur: '60s', shift: 1, offset: true },
+    { dir: 'is-left', dur: '68s', shift: 3, offset: false }
+  ];
+
+  const rowsHtml = rowConfigs.map(cfg => {
+    const rotated = LEAGUES.map((_, i) => LEAGUES[(i + cfg.shift) % LEAGUES.length]);
+    const repeated = [...rotated, ...rotated, ...rotated];
+    const itemsHtml = repeated.map(lg => `
+      <div class="bg-crest-tile" data-bg-league="${escapeHtml(lg.slug)}">
+        <img src="${escapeHtml(lg.logo)}" alt="" loading="eager" decoding="async">
+      </div>
+    `).join('');
+
+    return `
+      <div class="bg-marquee-row ${cfg.offset ? 'is-offset' : ''}">
+        <div class="bg-marquee-track ${cfg.dir}" style="--row-dur:${cfg.dur}">
+          <div class="bg-marquee-group">${itemsHtml}</div>
+          <div class="bg-marquee-group" aria-hidden="true">${itemsHtml}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  wall.innerHTML = rowsHtml;
+}
+
+function syncBackdropLeague() {
+  const wall = document.getElementById('bg-marquee-wall');
+  const activeSlug = state.view === 'standings' ? state.standingsLeague : state.league;
+  const hasFocus = activeSlug !== 'all';
+  if (wall) wall.classList.toggle('has-focus', hasFocus);
+  document.querySelectorAll('.bg-crest-tile').forEach(tile => {
+    tile.classList.toggle('is-focused', hasFocus && tile.dataset.bgLeague === activeSlug);
+  });
+}
+
 function renderAll() {
   renderLeagueBar();
+  syncBackdropLeague();
   renderSpotlight();
   renderToolbar();
 
@@ -2770,10 +2816,15 @@ function bindEvents() {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeModals();
   });
+
+  document.addEventListener('visibilitychange', () => {
+    document.getElementById('stadium-backdrop')?.classList.toggle('is-paused', document.hidden);
+  });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   applyTheme(state.theme);
+  renderBackdropMarquee();
   updateHeaderAndChrome();
   bindEvents();
   renderAll();

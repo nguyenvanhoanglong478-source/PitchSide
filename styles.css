@@ -22,12 +22,20 @@
   --pitch-watermark: rgba(242, 245, 248, 0.045);
 
   --header-glass: rgba(12, 17, 24, 0.84);
-  --surface-1: #10161f;
+  --surface-1: rgba(16, 22, 31, 0.88);
   --surface-2: #161e2a;
   --surface-3: #1e2938;
-  --surface-result: #0d121a;
-  --surface-stage-top: #131d27;
-  --surface-stage-bot: #0e141c;
+  --surface-result: rgba(13, 18, 26, 0.86);
+  --surface-stage-top: rgba(19, 29, 39, 0.90);
+  --surface-stage-bot: rgba(14, 20, 28, 0.88);
+
+  /* Animated League Logo Wall */
+  --bg-crest-opacity: 0.14;
+  --bg-crest-opacity-dim: 0.055;
+  --bg-crest-opacity-active: 0.28;
+  --bg-crest-filter: grayscale(1) invert(1) contrast(1.15);
+  --bg-mask-solid: #000000;
+  --bg-mask-mid: rgba(0, 0, 0, 0.72);
 
   --border: #222e3e;
   --border-strong: #35475f;
@@ -53,12 +61,14 @@
   --live-soft: rgba(239, 68, 68, 0.16);
   --live-ring: rgba(239, 68, 68, 0.45);
   --live-ink: #ffffff;
-  --card-live-top: #1d1419;
-  --card-live-bot: #12151d;
+  --card-live-top: rgba(29, 20, 25, 0.90);
+  --card-live-bot: rgba(18, 21, 29, 0.88);
   --card-live-border: rgba(239, 68, 68, 0.46);
+  --zone-live-bg: rgba(34, 18, 24, 0.90);
+  --zone-up-bg: rgba(14, 33, 29, 0.90);
 
-  --card-up-top: #121b24;
-  --card-up-bot: #10161f;
+  --card-up-top: rgba(18, 27, 36, 0.90);
+  --card-up-bot: rgba(16, 22, 31, 0.88);
   --card-up-border: #263649;
 
   --logo-badge-bg: #eef2f6;
@@ -105,12 +115,20 @@
   --pitch-watermark: rgba(15, 23, 42, 0.05);
 
   --header-glass: rgba(255, 255, 255, 0.88);
-  --surface-1: #ffffff;
+  --surface-1: rgba(255, 255, 255, 0.88);
   --surface-2: #eaf0f6;
   --surface-3: #dfe7f0;
-  --surface-result: #f7f9fc;
-  --surface-stage-top: #ffffff;
-  --surface-stage-bot: #f6f9fc;
+  --surface-result: rgba(247, 249, 252, 0.86);
+  --surface-stage-top: rgba(255, 255, 255, 0.92);
+  --surface-stage-bot: rgba(246, 249, 252, 0.88);
+
+  /* Animated League Logo Wall */
+  --bg-crest-opacity: 0.12;
+  --bg-crest-opacity-dim: 0.045;
+  --bg-crest-opacity-active: 0.24;
+  --bg-crest-filter: grayscale(1) contrast(1.15);
+  --bg-mask-solid: #000000;
+  --bg-mask-mid: rgba(0, 0, 0, 0.72);
 
   --border: #d2dce7;
   --border-strong: #aebfd2;
@@ -135,12 +153,14 @@
   --live-soft: rgba(220, 38, 38, 0.10);
   --live-ring: rgba(220, 38, 38, 0.36);
   --live-ink: #ffffff;
-  --card-live-top: #fff5f5;
-  --card-live-bot: #ffffff;
+  --card-live-top: rgba(255, 245, 245, 0.92);
+  --card-live-bot: rgba(255, 255, 255, 0.90);
   --card-live-border: rgba(220, 38, 38, 0.38);
+  --zone-live-bg: rgba(254, 240, 240, 0.92);
+  --zone-up-bg: rgba(235, 248, 243, 0.92);
 
-  --card-up-top: #f7fcfa;
-  --card-up-bot: #ffffff;
+  --card-up-top: rgba(247, 252, 250, 0.92);
+  --card-up-bot: rgba(255, 255, 255, 0.90);
   --card-up-border: #c5d9d2;
 
   --logo-badge-bg: #f1f5f9;
@@ -213,16 +233,147 @@ body.modal-open {
   overflow: hidden;
 }
 
-/* Stadium Floodlight & Pitch-Line Atmospheric Canvas */
+/* Stadium Floodlight, Alternating League Logo Wall & Pitch-Line Canvas */
 .stadium-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
   background-image:
     radial-gradient(ellipse 72% 380px at 50% -40px, var(--stadium-flood-1) 0%, var(--stadium-flood-3) 48%, var(--clear) 78%),
     radial-gradient(ellipse 42% 320px at 14% -20px, var(--stadium-flood-2) 0%, var(--clear) 70%),
     radial-gradient(ellipse 42% 320px at 86% -20px, var(--stadium-flood-2) 0%, var(--clear) 70%);
+}
+
+.bg-marquee-wall {
+  position: absolute;
+  inset: 58px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 24px;
+  padding-block: 14px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    var(--clear) 0%,
+    var(--bg-mask-solid) 7%,
+    var(--bg-mask-mid) 50%,
+    var(--bg-mask-solid) 93%,
+    var(--clear) 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    var(--clear) 0%,
+    var(--bg-mask-solid) 7%,
+    var(--bg-mask-mid) 50%,
+    var(--bg-mask-solid) 93%,
+    var(--clear) 100%
+  );
+}
+
+.bg-marquee-row {
+  width: 100%;
+  overflow: hidden;
+}
+
+.bg-marquee-row.is-offset {
+  padding-left: 64px;
+}
+
+.bg-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.bg-marquee-track.is-left {
+  animation: bgDriftLeft var(--row-dur, 64s) linear infinite;
+}
+
+.bg-marquee-track.is-right {
+  animation: bgDriftRight var(--row-dur, 68s) linear infinite;
+}
+
+.stadium-backdrop.is-paused .bg-marquee-track {
+  animation-play-state: paused;
+}
+
+.bg-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 58px;
+  padding-right: 58px;
+  flex-shrink: 0;
+}
+
+.bg-crest-tile {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.bg-crest-tile img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  opacity: var(--bg-crest-opacity);
+  filter: var(--bg-crest-filter);
+  transition: opacity 280ms ease;
+}
+
+.bg-marquee-wall.has-focus .bg-crest-tile img {
+  opacity: var(--bg-crest-opacity-dim);
+}
+
+.bg-marquee-wall.has-focus .bg-crest-tile.is-focused img {
+  opacity: var(--bg-crest-opacity-active);
+}
+
+@keyframes bgDriftLeft {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes bgDriftRight {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (max-width: 639px) {
+  .bg-marquee-wall {
+    gap: 20px;
+  }
+
+  .bg-marquee-row.is-offset {
+    padding-left: 42px;
+  }
+
+  .bg-marquee-group {
+    gap: 38px;
+    padding-right: 38px;
+  }
+
+  .bg-crest-tile {
+    width: 48px;
+    height: 48px;
+  }
+
+  .bg-crest-tile img {
+    width: 38px;
+    height: 38px;
+  }
 }
 
 .stadium-pitch-lines {
@@ -1391,12 +1542,12 @@ img {
 }
 
 .zone-header.is-live-zone {
-  background-color: var(--live-soft);
+  background-color: var(--zone-live-bg);
   border-color: var(--card-live-border);
 }
 
 .zone-header.is-up-zone {
-  background-color: var(--accent-soft);
+  background-color: var(--zone-up-bg);
   border-color: var(--accent-border);
 }
 
@@ -3044,6 +3195,10 @@ img {
   .tab-live-dot.is-live::after {
     animation: none;
     opacity: 0;
+  }
+
+  .bg-marquee-track {
+    animation: none !important;
   }
 
   *,
