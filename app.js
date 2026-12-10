@@ -10,7 +10,8 @@ const STORAGE_KEYS = {
   lang: 'pitchside_lang',
   tz: 'pitchside_tz',
   theme: 'pitchside_theme',
-  league: 'pitchside_league'
+  league: 'pitchside_league',
+  groupMode: 'pitchside_group_mode'
 };
 
 const LEAGUES = [
@@ -71,6 +72,7 @@ const LANGS = {
     allLeagues: 'Tất cả',
     weekdays: ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'],
     todayBadge: 'Hôm nay',
+    tomorrowBadge: 'Ngày mai',
     nav: {
       matches: 'Lịch & Kết quả',
       live: 'Trực tiếp',
@@ -85,10 +87,15 @@ const LANGS = {
     spotlight: {
       liveNow: 'Đang diễn ra',
       nextMatch: 'Trận sắp đá',
-      recentMatch: 'Trận gần nhất',
-      totalStat: 'Tổng trận',
-      doneStat: 'Đã đấu',
-      upcomingStat: 'Sắp đấu'
+      recentMatch: 'Kết quả gần nhất',
+      liveStat: 'Đang đá',
+      upcomingStat: 'Sắp đá',
+      doneStat: 'Đã đấu'
+    },
+    zones: {
+      live: 'Đang diễn ra',
+      upcoming: 'Sắp diễn ra',
+      results: 'Đã kết thúc'
     },
     timeframe: {
       week: 'Tuần này',
@@ -99,19 +106,30 @@ const LANGS = {
       nextMonth: 'Tháng sau'
     },
     filters: {
-      searchPlaceholder: 'Tìm đội hoặc sân...',
+      searchPlaceholder: 'Tìm đội, sân...',
       teamSearchPlaceholder: 'Tìm đội bóng...',
       clearSearch: 'Xóa tìm kiếm',
       statusAll: 'Mọi trạng thái',
+      statusLive: 'Đang diễn ra',
       statusUpcoming: 'Sắp diễn ra',
       statusResults: 'Đã kết thúc',
-      sortOldest: 'Gần nhất',
-      sortNewest: 'Mới nhất',
+      groupAria: 'Nhóm hiển thị',
+      groupStatus: 'Theo trạng thái',
+      groupDate: 'Theo ngày',
+      groupLeague: 'Theo giải đấu',
       matchesCount: 'trận',
       teamsCount: 'đội'
     },
     card: {
       upcoming: 'Chưa đá',
+      kickoffSoon: 'Sắp giao bóng',
+      inMin: 'Còn {m}p',
+      inHour: 'Còn {h}g',
+      inHourMin: 'Còn {h}g {m}p',
+      firstHalf: 'Hiệp 1',
+      secondHalf: 'Hiệp 2',
+      halftime: 'Nghỉ giữa hiệp',
+      extraTime: 'Hiệp phụ',
       ft: 'Hết giờ',
       aet: 'Hiệp phụ',
       pen: 'Luân lưu',
@@ -208,6 +226,7 @@ const LANGS = {
     allLeagues: 'All Leagues',
     weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     todayBadge: 'Today',
+    tomorrowBadge: 'Tomorrow',
     nav: {
       matches: 'Matches',
       live: 'Live',
@@ -223,9 +242,14 @@ const LANGS = {
       liveNow: 'Live Now',
       nextMatch: 'Next Kickoff',
       recentMatch: 'Latest Result',
-      totalStat: 'Matches',
-      doneStat: 'Finished',
-      upcomingStat: 'Upcoming'
+      liveStat: 'Live',
+      upcomingStat: 'Upcoming',
+      doneStat: 'Finished'
+    },
+    zones: {
+      live: 'Live Now',
+      upcoming: 'Upcoming Fixtures',
+      results: 'Finished Matches'
     },
     timeframe: {
       week: 'This Week',
@@ -240,15 +264,26 @@ const LANGS = {
       teamSearchPlaceholder: 'Filter club...',
       clearSearch: 'Clear search',
       statusAll: 'All Statuses',
+      statusLive: 'Live Now',
       statusUpcoming: 'Upcoming',
       statusResults: 'Finished',
-      sortOldest: 'Upcoming',
-      sortNewest: 'Latest',
+      groupAria: 'Group matches by',
+      groupStatus: 'By Status',
+      groupDate: 'By Date',
+      groupLeague: 'By Competition',
       matchesCount: 'matches',
       teamsCount: 'clubs'
     },
     card: {
       upcoming: 'Scheduled',
+      kickoffSoon: 'Kickoff soon',
+      inMin: 'In {m}m',
+      inHour: 'In {h}h',
+      inHourMin: 'In {h}h {m}m',
+      firstHalf: '1st Half',
+      secondHalf: '2nd Half',
+      halftime: 'Halftime',
+      extraTime: 'Extra Time',
       ft: 'Full Time',
       aet: 'AET',
       pen: 'Penalties',
@@ -345,6 +380,7 @@ const LANGS = {
     allLeagues: 'Todas',
     weekdays: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
     todayBadge: 'Hoy',
+    tomorrowBadge: 'Mañana',
     nav: {
       matches: 'Partidos',
       live: 'En vivo',
@@ -360,9 +396,14 @@ const LANGS = {
       liveNow: 'En juego',
       nextMatch: 'Próximo partido',
       recentMatch: 'Último resultado',
-      totalStat: 'Partidos',
-      doneStat: 'Finalizados',
-      upcomingStat: 'Próximos'
+      liveStat: 'En vivo',
+      upcomingStat: 'Próximos',
+      doneStat: 'Finalizados'
+    },
+    zones: {
+      live: 'En vivo ahora',
+      upcoming: 'Próximos partidos',
+      results: 'Partidos finalizados'
     },
     timeframe: {
       week: 'Semana',
@@ -377,15 +418,26 @@ const LANGS = {
       teamSearchPlaceholder: 'Filtrar club...',
       clearSearch: 'Limpiar búsqueda',
       statusAll: 'Todos',
+      statusLive: 'En vivo',
       statusUpcoming: 'Próximos',
       statusResults: 'Finalizados',
-      sortOldest: 'Agenda',
-      sortNewest: 'Recientes',
+      groupAria: 'Agrupar por',
+      groupStatus: 'Por estado',
+      groupDate: 'Por fecha',
+      groupLeague: 'Por liga',
       matchesCount: 'partidos',
       teamsCount: 'equipos'
     },
     card: {
       upcoming: 'Programado',
+      kickoffSoon: 'Por iniciar',
+      inMin: 'En {m}m',
+      inHour: 'En {h}h',
+      inHourMin: 'En {h}h {m}m',
+      firstHalf: '1.er Tiempo',
+      secondHalf: '2.º Tiempo',
+      halftime: 'Descanso',
+      extraTime: 'Prórroga',
       ft: 'Final',
       aet: 'Prórroga',
       pen: 'Penaltis',
@@ -489,18 +541,19 @@ function shiftYearMonth(ym, deltaMonths) {
 }
 
 const VALID_LEAGUES = new Set(['all', ...LEAGUES.map(l => l.slug)]);
+const VALID_GROUP_MODES = new Set(['status', 'date', 'league']);
 
 const state = {
   lang: loadPref(STORAGE_KEYS.lang, 'vi', v => Boolean(LANGS[v])),
   tzId: loadPref(STORAGE_KEYS.tz, 'ict', v => TIMEZONES.some(t => t.id === v)),
   theme: loadPref(STORAGE_KEYS.theme, 'dark', v => v === 'dark' || v === 'light'),
   league: loadPref(STORAGE_KEYS.league, 'all', v => VALID_LEAGUES.has(v)),
+  groupMode: loadPref(STORAGE_KEYS.groupMode, 'status', v => VALID_GROUP_MODES.has(v)),
   standingsLeague: 'eng.1',
   view: 'matches',
   activeMonth: getCurrentYearMonth(),
   timeframe: 'week',
   statusFilter: 'all',
-  sortOrder: 'oldest',
   searchQuery: '',
   standingsQuery: '',
   monthCache: new Map(),
@@ -624,6 +677,12 @@ function iconSvg(name) {
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="12 7.5 15.8 10.3 14.3 14.7 9.7 14.7 8.2 10.3"/><path d="M12 3v4.5M20.6 9.2l-4.8 1.1M17.3 19.3l-3-4.6M6.7 19.3l3-4.6M3.4 9.2l4.8 1.1"/></svg>';
     case 'sub':
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0-3 3m3-3 3 3"/><path d="M17 8v12m0 0 3-3m-3 3-3-3"/></svg>';
+    case 'radio':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M16.24 7.76a6 6 0 0 1 0 8.48"/><path d="M7.76 16.24a6 6 0 0 1 0-8.48"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>';
+    case 'clock':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    case 'check':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.4 2.4 4.8-5.2"/></svg>';
     case 'empty':
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M3 12h18"/></svg>';
     default:
@@ -636,7 +695,7 @@ function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', theme === 'light' ? '#F3F5F8' : '#090C10');
+    metaTheme.setAttribute('content', theme === 'light' ? '#F1F4F8' : '#070A0F');
   }
   const t = getTexts();
   const iconEl = document.getElementById('theme-icon');
@@ -671,6 +730,10 @@ function parseMatchEvent(ev, leagueSlug) {
     leagueSlug,
     timestamp: ev.date ? new Date(ev.date).getTime() : 0,
     status,
+    statusName,
+    statusDesc: statusObj.description || '',
+    period: Number(ev.status?.period) || 0,
+    clockSeconds: Number(ev.status?.clock) || 0,
     isAet,
     isPens,
     shortDetail,
@@ -691,6 +754,71 @@ function parseMatchEvent(ev, leagueSlug) {
     awayWinner: Boolean(away?.winner),
     venue: venueFull
   };
+}
+
+function computeLiveProgress(m) {
+  const sn = (m.statusName || '').toUpperCase();
+  if (sn.includes('HALFTIME') || m.shortDetail === 'HT') return 0.5;
+  if (m.clockSeconds > 0) {
+    const cap = m.period >= 3 ? 7200 : 5400;
+    return Math.max(0.05, Math.min(1, m.clockSeconds / cap));
+  }
+  const parsedMin = parseInt(String(m.clock || '').replace(/[^0-9]/g, ''), 10);
+  if (Number.isFinite(parsedMin) && parsedMin > 0) {
+    return Math.max(0.05, Math.min(1, parsedMin / 90));
+  }
+  return 0.5;
+}
+
+function getLivePeriodLabel(m) {
+  const t = getTexts();
+  const sn = (m.statusName || '').toUpperCase();
+  if (sn.includes('HALFTIME') || m.shortDetail === 'HT') return t.card.halftime;
+  if (sn.includes('FIRST_HALF') || m.period === 1) return t.card.firstHalf;
+  if (sn.includes('SECOND_HALF') || m.period === 2) return t.card.secondHalf;
+  if (sn.includes('EXTRA') || m.period >= 3) return t.card.extraTime;
+  return t.nav.live;
+}
+
+function formatUpcomingBadge(m, nowMs) {
+  const t = getTexts();
+  const diffMs = m.timestamp - nowMs;
+  if (diffMs <= 0) return t.card.kickoffSoon;
+  if (diffMs < 3600000) {
+    const mins = Math.max(1, Math.round(diffMs / 60000));
+    return t.card.inMin.replace('{m}', String(mins));
+  }
+  if (diffMs < 24 * 3600000) {
+    const hours = Math.floor(diffMs / 3600000);
+    const mins = Math.floor((diffMs % 3600000) / 60000);
+    return mins > 0
+      ? t.card.inHourMin.replace('{h}', String(hours)).replace('{m}', String(mins))
+      : t.card.inHour.replace('{h}', String(hours));
+  }
+  const zoned = toZonedParts(m.timestamp);
+  const tomorrowKey = toZonedParts(nowMs + 86400000).dateKey;
+  if (zoned.dateKey === tomorrowKey) return t.tomorrowBadge;
+  return zoned.shortDate;
+}
+
+function getFinishedOutcome(m) {
+  if (m.status !== 'results') return { homeWin: false, awayWin: false };
+  if (m.homeWinner || m.awayWinner) {
+    return { homeWin: Boolean(m.homeWinner), awayWin: Boolean(m.awayWinner) };
+  }
+  const h = Number(m.homeScore);
+  const a = Number(m.awayScore);
+  if (Number.isFinite(h) && Number.isFinite(a) && h !== a) {
+    return { homeWin: h > a, awayWin: a > h };
+  }
+  if (m.isPens && m.homeShootout !== null && m.awayShootout !== null) {
+    const hp = Number(m.homeShootout);
+    const ap = Number(m.awayShootout);
+    if (Number.isFinite(hp) && Number.isFinite(ap) && hp !== ap) {
+      return { homeWin: hp > ap, awayWin: ap > hp };
+    }
+  }
+  return { homeWin: false, awayWin: false };
 }
 
 function classifyStandingsNote(desc, leagueSlug) {
@@ -962,6 +1090,12 @@ function updateHeaderAndChrome() {
   }
   if (dotEl) dotEl.classList.toggle('is-live', liveCount > 0);
 
+  const tablist = document.getElementById('main-tablist');
+  if (tablist) {
+    const activeIdx = state.view === 'live' ? '1' : (state.view === 'standings' ? '2' : '0');
+    tablist.dataset.activeIdx = activeIdx;
+  }
+
   document.querySelectorAll('.nav-tab').forEach(btn => {
     const active = btn.dataset.view === state.view;
     btn.classList.toggle('is-active', active);
@@ -1035,9 +1169,8 @@ function filterByTimeframe(list, timeframe) {
   return list;
 }
 
-function pickSpotlightMatch() {
-  const pool = getLeagueScopedMatches();
-  if (pool.length === 0) return null;
+function pickSpotlightMatch(pool) {
+  if (!pool || pool.length === 0) return null;
 
   const live = pool.find(m => m.status === 'live');
   if (live) return { match: live, mode: 'live' };
@@ -1045,12 +1178,14 @@ function pickSpotlightMatch() {
   const now = Date.now();
   const upcoming = pool.filter(m => m.status === 'upcoming' && m.timestamp >= now - 3600000);
   if (upcoming.length > 0) {
+    upcoming.sort((a, b) => a.timestamp - b.timestamp);
     return { match: upcoming[0], mode: 'upcoming' };
   }
 
   const finished = pool.filter(m => m.status === 'results');
   if (finished.length > 0) {
-    return { match: finished[finished.length - 1], mode: 'recent' };
+    finished.sort((a, b) => b.timestamp - a.timestamp);
+    return { match: finished[0], mode: 'recent' };
   }
 
   return { match: pool[0], mode: 'upcoming' };
@@ -1063,20 +1198,27 @@ function renderSpotlight() {
 
   if (state.view === 'standings') {
     host.hidden = true;
+    host.classList.remove('is-live-stage');
     host.innerHTML = '';
     return;
   }
 
   if (state.matchesLoading && state.matches.length === 0) {
     host.hidden = false;
+    host.classList.remove('is-live-stage');
     host.innerHTML = '<div class="skeleton-line is-mid"></div>';
     return;
   }
 
-  const scoped = getLeagueScopedMatches();
-  const pick = pickSpotlightMatch();
+  const leagueScoped = getLeagueScopedMatches();
+  const tilePool = state.view === 'live'
+    ? leagueScoped
+    : filterByTimeframe(leagueScoped, state.timeframe);
+
+  const pick = pickSpotlightMatch(tilePool.length > 0 ? tilePool : leagueScoped);
   if (!pick) {
     host.hidden = true;
+    host.classList.remove('is-live-stage');
     host.innerHTML = '';
     return;
   }
@@ -1084,73 +1226,86 @@ function renderSpotlight() {
   host.hidden = false;
 
   const { match: m, mode } = pick;
+  host.classList.toggle('is-live-stage', mode === 'live');
+
+  const nowMs = Date.now();
   const zoned = toZonedParts(m.timestamp);
   const lg = getLeagueObj(m.leagueSlug);
+  const { homeWin, awayWin } = getFinishedOutcome(m);
 
-  let pillText = t.spotlight.recentMatch;
+  let pillHtml = escapeHtml(t.spotlight.recentMatch);
   let pillClass = '';
   if (mode === 'live') {
-    pillText = t.spotlight.liveNow;
+    const liveClock = m.clock ? ` ${m.clock}` : '';
+    pillHtml = `<span class="live-pill-dot" aria-hidden="true"></span>${escapeHtml(t.spotlight.liveNow)}${escapeHtml(liveClock)}`;
     pillClass = 'is-live';
   } else if (mode === 'upcoming') {
-    pillText = t.spotlight.nextMatch;
+    pillHtml = escapeHtml(t.spotlight.nextMatch);
     pillClass = 'is-upcoming';
   }
 
   let scoreMain = `${m.homeScore} – ${m.awayScore}`;
   let detailLabel = m.isAet ? t.card.aet : t.card.ft;
+  let progressHtml = '';
   if (m.status === 'live') {
-    detailLabel = m.clock || t.nav.live;
+    detailLabel = getLivePeriodLabel(m);
+    const pct = computeLiveProgress(m).toFixed(3);
+    progressHtml = `<div class="live-progress-track" aria-hidden="true"><div class="live-progress-fill" style="transform:scaleX(${pct})"></div></div>`;
   } else if (m.status === 'upcoming') {
     scoreMain = zoned.timeDisplay;
-    detailLabel = zoned.shortDate;
+    detailLabel = formatUpcomingBadge(m, nowMs);
   } else if (m.isPens && m.homeShootout !== null && m.awayShootout !== null) {
     detailLabel = `${m.homeShootout}–${m.awayShootout} ${t.card.penShort}`;
   }
 
-  const totalCount = scoped.length;
-  const doneCount = scoped.filter(x => x.status === 'results').length;
-  const upCount = scoped.filter(x => x.status === 'upcoming' || x.status === 'live').length;
+  const liveCount = tilePool.filter(x => x.status === 'live').length;
+  const upCount = tilePool.filter(x => x.status === 'upcoming').length;
+  const doneCount = tilePool.filter(x => x.status === 'results').length;
+
+  const isLiveTileActive = state.view === 'live' || (state.view === 'matches' && state.statusFilter === 'live');
+  const isUpTileActive = state.view === 'matches' && state.statusFilter === 'upcoming';
+  const isDoneTileActive = state.view === 'matches' && state.statusFilter === 'results';
 
   host.innerHTML = `
-    <button type="button" class="spotlight-match-btn" data-open-match="${escapeHtml(m.id)}">
-      <div class="spotlight-meta">
-        <span class="spotlight-pill ${pillClass}">${escapeHtml(pillText)}</span>
-        <span class="spotlight-league-tag">
-          <span class="spotlight-league-mini" aria-hidden="true"><img src="${escapeHtml(lg.logo)}" alt=""></span>
+    <button type="button" class="stage-match-btn" data-open-match="${escapeHtml(m.id)}">
+      <div class="stage-meta">
+        <span class="stage-pill ${pillClass}">${pillHtml}</span>
+        <span class="stage-league-tag">
+          <span class="stage-league-mini" aria-hidden="true"><img src="${escapeHtml(lg.logo)}" alt=""></span>
           <span>${escapeHtml(getLeagueName(m.leagueSlug))}</span>
         </span>
         <span>${escapeHtml(zoned.dateDisplay)}</span>
         <span>${escapeHtml(m.venue || t.card.stadiumFallback)}</span>
       </div>
-      <div class="spotlight-teams">
-        <div class="spotlight-side is-home">
-          <span class="spotlight-team-name ${m.homeWinner ? 'is-winner' : ''}">${escapeHtml(m.homeName)}</span>
-          <img class="spotlight-crest" src="${escapeHtml(m.homeLogo)}" alt="${escapeHtml(m.homeName)}" loading="lazy">
+      <div class="stage-teams">
+        <div class="stage-side is-home">
+          <span class="stage-team-name ${homeWin ? 'is-winner' : ''}">${escapeHtml(m.homeName)}</span>
+          <img class="stage-crest" src="${escapeHtml(m.homeLogo)}" alt="${escapeHtml(m.homeName)}" loading="eager">
         </div>
-        <div class="spotlight-score-box">
-          <span class="spotlight-score">${escapeHtml(scoreMain)}</span>
-          <span class="spotlight-detail ${mode === 'live' ? 'is-live' : ''}">${escapeHtml(detailLabel)}</span>
+        <div class="stage-center">
+          <span class="stage-score">${escapeHtml(scoreMain)}</span>
+          <span class="stage-detail ${mode === 'live' ? 'is-live' : ''}">${escapeHtml(detailLabel)}</span>
+          ${progressHtml}
         </div>
-        <div class="spotlight-side is-away">
-          <img class="spotlight-crest" src="${escapeHtml(m.awayLogo)}" alt="${escapeHtml(m.awayName)}" loading="lazy">
-          <span class="spotlight-team-name ${m.awayWinner ? 'is-winner' : ''}">${escapeHtml(m.awayName)}</span>
+        <div class="stage-side is-away">
+          <img class="stage-crest" src="${escapeHtml(m.awayLogo)}" alt="${escapeHtml(m.awayName)}" loading="eager">
+          <span class="stage-team-name ${awayWin ? 'is-winner' : ''}">${escapeHtml(m.awayName)}</span>
         </div>
       </div>
     </button>
-    <div class="spotlight-facts">
-      <div class="fact-cell">
-        <span class="fact-value">${totalCount}</span>
-        <span class="fact-label">${escapeHtml(t.spotlight.totalStat)}</span>
-      </div>
-      <div class="fact-cell">
-        <span class="fact-value">${doneCount}</span>
-        <span class="fact-label">${escapeHtml(t.spotlight.doneStat)}</span>
-      </div>
-      <div class="fact-cell">
-        <span class="fact-value">${upCount}</span>
-        <span class="fact-label">${escapeHtml(t.spotlight.upcomingStat)}</span>
-      </div>
+    <div class="status-tiles" role="group" aria-label="${escapeHtml(t.filters.statusAll)}">
+      <button type="button" class="status-tile-btn is-live-tile ${liveCount > 0 ? 'has-live' : ''} ${isLiveTileActive ? 'is-active' : ''}" data-status-tile="live" aria-pressed="${isLiveTileActive ? 'true' : 'false'}">
+        <span class="status-tile-val">${liveCount}</span>
+        <span class="status-tile-lbl">${escapeHtml(t.spotlight.liveStat)}</span>
+      </button>
+      <button type="button" class="status-tile-btn is-up-tile ${isUpTileActive ? 'is-active' : ''}" data-status-tile="upcoming" aria-pressed="${isUpTileActive ? 'true' : 'false'}">
+        <span class="status-tile-val">${upCount}</span>
+        <span class="status-tile-lbl">${escapeHtml(t.spotlight.upcomingStat)}</span>
+      </button>
+      <button type="button" class="status-tile-btn ${isDoneTileActive ? 'is-active' : ''}" data-status-tile="results" aria-pressed="${isDoneTileActive ? 'true' : 'false'}">
+        <span class="status-tile-val">${doneCount}</span>
+        <span class="status-tile-lbl">${escapeHtml(t.spotlight.doneStat)}</span>
+      </button>
     </div>
   `;
 }
@@ -1177,7 +1332,6 @@ function renderToolbar() {
       ]
     : [{ id: 'month', label: t.timeframe.month }];
 
-  const sortLabel = state.sortOrder === 'newest' ? t.filters.sortNewest : t.filters.sortOldest;
   const showStatus = state.view === 'matches';
 
   host.innerHTML = `
@@ -1201,6 +1355,7 @@ function renderToolbar() {
           <div class="select-wrap">
             <select class="filter-select" id="status-filter-select" aria-label="${escapeHtml(t.filters.statusAll)}">
               <option value="all" ${state.statusFilter === 'all' ? 'selected' : ''}>${escapeHtml(t.filters.statusAll)}</option>
+              <option value="live" ${state.statusFilter === 'live' ? 'selected' : ''}>${escapeHtml(t.filters.statusLive)}</option>
               <option value="upcoming" ${state.statusFilter === 'upcoming' ? 'selected' : ''}>${escapeHtml(t.filters.statusUpcoming)}</option>
               <option value="results" ${state.statusFilter === 'results' ? 'selected' : ''}>${escapeHtml(t.filters.statusResults)}</option>
             </select>
@@ -1222,10 +1377,16 @@ function renderToolbar() {
           >
           ${hasSearch ? `<button type="button" class="search-clear" id="clear-search-btn" aria-label="${escapeHtml(t.filters.clearSearch)}">${iconSvg('close')}</button>` : ''}
         </div>
-        <button type="button" class="sort-toggle-btn" id="sort-toggle-btn" aria-label="${escapeHtml(sortLabel)}" title="${escapeHtml(sortLabel)}">
-          ${iconSvg('sort')}
-          <span>${escapeHtml(sortLabel)}</span>
-        </button>
+        ${showStatus ? `
+          <div class="select-wrap group-mode-select">
+            <select class="filter-select" id="group-mode-select" aria-label="${escapeHtml(t.filters.groupAria)}">
+              <option value="status" ${state.groupMode === 'status' ? 'selected' : ''}>${escapeHtml(t.filters.groupStatus)}</option>
+              <option value="date" ${state.groupMode === 'date' ? 'selected' : ''}>${escapeHtml(t.filters.groupDate)}</option>
+              <option value="league" ${state.groupMode === 'league' ? 'selected' : ''}>${escapeHtml(t.filters.groupLeague)}</option>
+            </select>
+            <span class="select-chevron" aria-hidden="true">${iconSvg('chevDown')}</span>
+          </div>
+        ` : ''}
       </div>
     </div>
   `;
@@ -1255,84 +1416,103 @@ function getFilteredMatches() {
     );
   }
 
-  const sorted = [...list];
-  if (state.sortOrder === 'newest') {
-    sorted.sort((a, b) => b.timestamp - a.timestamp);
-  } else if (state.timeframe === 'week' && state.statusFilter === 'all' && state.activeMonth === getCurrentYearMonth()) {
-    // Show today & upcoming matches first chronologically, followed by recent finished results
-    const todayKey = toZonedParts(Date.now()).dateKey;
-    const activeOrFuture = sorted.filter(m => m.status !== 'results' || toZonedParts(m.timestamp).dateKey >= todayKey);
-    const past = sorted.filter(m => m.status === 'results' && toZonedParts(m.timestamp).dateKey < todayKey);
-    activeOrFuture.sort((a, b) => a.timestamp - b.timestamp);
-    past.sort((a, b) => b.timestamp - a.timestamp);
-    return [...activeOrFuture, ...past];
-  } else {
-    sorted.sort((a, b) => a.timestamp - b.timestamp);
-  }
-  return sorted;
+  return [...list];
 }
 
-function renderMatchCard(m) {
+function renderMatchCard(m, nowMs = Date.now()) {
   const t = getTexts();
   const zoned = toZonedParts(m.timestamp);
   const lg = getLeagueObj(m.leagueSlug);
   const leagueLabel = getLeagueName(m.leagueSlug);
 
+  let cardStateClass = 'is-upcoming';
   let badgeClass = 'is-up';
-  let badgeText = t.card.upcoming;
-  let scoreMain = zoned.timeDisplay;
-  let scoreClass = 'is-upcoming';
-  let scoreSub = zoned.shortDate;
-  let subClass = '';
+  let badgeHtml = escapeHtml(formatUpcomingBadge(m, nowMs));
+  let homeCellClass = '';
+  let awayCellClass = '';
+  let centerHtml = '';
 
   if (m.status === 'live') {
+    cardStateClass = 'is-live';
     badgeClass = 'is-live';
-    badgeText = m.clock || t.nav.live;
-    scoreMain = `${m.homeScore} – ${m.awayScore}`;
-    scoreClass = '';
-    scoreSub = t.nav.live;
-    subClass = 'is-live';
+    badgeHtml = `<span class="live-pill-dot" aria-hidden="true"></span>${escapeHtml(m.clock || t.nav.live)}`;
+    const pct = computeLiveProgress(m).toFixed(3);
+    centerHtml = `
+      <div class="score-board">
+        <span class="score-num">${escapeHtml(m.homeScore)}</span>
+        <span class="score-sep">–</span>
+        <span class="score-num">${escapeHtml(m.awayScore)}</span>
+      </div>
+      <span class="score-sub is-live">${escapeHtml(getLivePeriodLabel(m))}</span>
+      <div class="live-progress-track" aria-hidden="true">
+        <div class="live-progress-fill" style="transform:scaleX(${pct})"></div>
+      </div>
+    `;
   } else if (m.status === 'results') {
-    scoreMain = `${m.homeScore} – ${m.awayScore}`;
-    scoreClass = '';
+    cardStateClass = 'is-finished';
+    const { homeWin, awayWin } = getFinishedOutcome(m);
+    if (homeWin) {
+      homeCellClass = 'is-winner';
+      awayCellClass = 'is-loser';
+    } else if (awayWin) {
+      homeCellClass = 'is-loser';
+      awayCellClass = 'is-winner';
+    }
+
+    let scoreSub = zoned.timeDisplay;
+    let subClass = '';
     if (m.isPens && m.homeShootout !== null && m.awayShootout !== null) {
       badgeClass = 'is-aet';
-      badgeText = t.card.pen;
+      badgeHtml = escapeHtml(t.card.pen);
       scoreSub = `${m.homeShootout}–${m.awayShootout} ${t.card.penShort}`;
       subClass = 'is-pen';
     } else if (m.isAet) {
       badgeClass = 'is-aet';
-      badgeText = t.card.aet;
+      badgeHtml = escapeHtml(t.card.aet);
       scoreSub = 'AET';
       subClass = 'is-pen';
     } else {
       badgeClass = 'is-done';
-      badgeText = t.card.ft;
-      scoreSub = zoned.timeDisplay;
+      badgeHtml = escapeHtml(t.card.ft);
     }
+
+    centerHtml = `
+      <div class="score-board">
+        <span class="score-num ${awayWin ? 'is-loser' : ''}">${escapeHtml(m.homeScore)}</span>
+        <span class="score-sep">–</span>
+        <span class="score-num ${homeWin ? 'is-loser' : ''}">${escapeHtml(m.awayScore)}</span>
+      </div>
+      <span class="score-sub ${subClass}">${escapeHtml(scoreSub)}</span>
+    `;
+  } else {
+    centerHtml = `
+      <div class="kickoff-capsule">
+        <span class="kickoff-clock">${escapeHtml(zoned.timeDisplay)}</span>
+        <span class="kickoff-vs">VS</span>
+      </div>
+    `;
   }
 
   return `
-    <button type="button" class="match-card ${m.status === 'live' ? 'is-live' : ''}" data-open-match="${escapeHtml(m.id)}">
+    <button type="button" class="match-card ${cardStateClass}" data-open-match="${escapeHtml(m.id)}">
       <div class="match-card-head">
         <span class="league-tag">
           <span class="league-tag-icon" aria-hidden="true"><img src="${escapeHtml(lg.logo)}" alt="" loading="lazy"></span>
           <span class="league-tag-text">${escapeHtml(leagueLabel)}</span>
         </span>
-        <span class="status-badge ${badgeClass}">${escapeHtml(badgeText)}</span>
+        <span class="status-badge ${badgeClass}">${badgeHtml}</span>
       </div>
       <div class="match-body">
-        <div class="team-cell">
+        <div class="team-cell ${homeCellClass}">
           <img class="team-crest" src="${escapeHtml(m.homeLogo)}" alt="${escapeHtml(m.homeName)}" loading="lazy">
-          <span class="team-name ${m.homeWinner ? 'is-winner' : ''}">${escapeHtml(m.homeName)}</span>
+          <span class="team-name">${escapeHtml(m.homeName)}</span>
         </div>
         <div class="score-cell">
-          <span class="score-main ${scoreClass}">${escapeHtml(scoreMain)}</span>
-          <span class="score-sub ${subClass}">${escapeHtml(scoreSub)}</span>
+          ${centerHtml}
         </div>
-        <div class="team-cell">
+        <div class="team-cell ${awayCellClass}">
           <img class="team-crest" src="${escapeHtml(m.awayLogo)}" alt="${escapeHtml(m.awayName)}" loading="lazy">
-          <span class="team-name ${m.awayWinner ? 'is-winner' : ''}">${escapeHtml(m.awayName)}</span>
+          <span class="team-name">${escapeHtml(m.awayName)}</span>
         </div>
       </div>
       <div class="match-foot">
@@ -1344,6 +1524,43 @@ function renderMatchCard(m) {
       </div>
     </button>
   `;
+}
+
+function renderDateSubgroups(items, todayKey, tomorrowKey, nowMs, t) {
+  const grouped = [];
+  const bucketMap = new Map();
+  for (const m of items) {
+    const zoned = toZonedParts(m.timestamp);
+    let bucket = bucketMap.get(zoned.dateKey);
+    if (!bucket) {
+      bucket = {
+        dateKey: zoned.dateKey,
+        headingDisplay: zoned.headingDisplay,
+        isToday: zoned.dateKey === todayKey,
+        isTomorrow: zoned.dateKey === tomorrowKey,
+        items: []
+      };
+      bucketMap.set(zoned.dateKey, bucket);
+      grouped.push(bucket);
+    }
+    bucket.items.push(m);
+  }
+
+  return grouped.map(group => `
+    <div class="date-section">
+      <div class="date-heading-row">
+        <div class="date-heading-left">
+          <h3 class="date-heading">${escapeHtml(group.headingDisplay)}</h3>
+          ${group.isToday ? `<span class="today-badge">${escapeHtml(t.todayBadge)}</span>` : ''}
+          ${!group.isToday && group.isTomorrow ? `<span class="tomorrow-badge">${escapeHtml(t.tomorrowBadge)}</span>` : ''}
+        </div>
+        <span class="date-count">${group.items.length} ${escapeHtml(t.filters.matchesCount)}</span>
+      </div>
+      <div class="matches-grid">
+        ${group.items.map(item => renderMatchCard(item, nowMs)).join('')}
+      </div>
+    </div>
+  `).join('');
 }
 
 function renderMatchesWorkspace(workspace) {
@@ -1396,43 +1613,139 @@ function renderMatchesWorkspace(workspace) {
     return;
   }
 
-  const todayKey = toZonedParts(Date.now()).dateKey;
-  const grouped = [];
-  const bucketMap = new Map();
-  for (const m of list) {
-    const zoned = toZonedParts(m.timestamp);
-    let bucket = bucketMap.get(zoned.dateKey);
-    if (!bucket) {
-      bucket = {
-        dateKey: zoned.dateKey,
-        headingDisplay: zoned.headingDisplay,
-        isToday: zoned.dateKey === todayKey,
-        items: []
-      };
-      bucketMap.set(zoned.dateKey, bucket);
-      grouped.push(bucket);
-    }
-    bucket.items.push(m);
-  }
+  const nowMs = Date.now();
+  const todayKey = toZonedParts(nowMs).dateKey;
+  const tomorrowKey = toZonedParts(nowMs + 86400000).dateKey;
 
-  workspace.innerHTML = `
-    <div class="matches-feed">
-      ${grouped.map(group => `
-        <section class="date-section">
-          <div class="date-heading-row">
-            <div class="date-heading-left">
-              <h2 class="date-heading">${escapeHtml(group.headingDisplay)}</h2>
-              ${group.isToday ? `<span class="today-badge">${escapeHtml(t.todayBadge)}</span>` : ''}
+  if (state.view === 'live') {
+    const sortedLive = [...list].sort((a, b) => a.timestamp - b.timestamp);
+    workspace.innerHTML = `
+      <div class="matches-feed">
+        <section class="status-zone">
+          <div class="zone-header is-live-zone">
+            <div class="zone-title-wrap">
+              <span class="zone-icon" aria-hidden="true">${iconSvg('radio')}</span>
+              <h2 class="zone-heading">${escapeHtml(t.zones.live)}</h2>
             </div>
-            <span class="date-count">${group.items.length} ${escapeHtml(t.filters.matchesCount)}</span>
+            <span class="zone-count-pill">${sortedLive.length} ${escapeHtml(t.filters.matchesCount)}</span>
           </div>
           <div class="matches-grid">
-            ${group.items.map(renderMatchCard).join('')}
+            ${sortedLive.map(m => renderMatchCard(m, nowMs)).join('')}
           </div>
         </section>
-      `).join('')}
-    </div>
-  `;
+      </div>
+    `;
+    return;
+  }
+
+  if (state.groupMode === 'date') {
+    const activeOrFuture = list.filter(m => m.status !== 'results' || toZonedParts(m.timestamp).dateKey >= todayKey);
+    const past = list.filter(m => m.status === 'results' && toZonedParts(m.timestamp).dateKey < todayKey);
+    activeOrFuture.sort((a, b) => a.timestamp - b.timestamp);
+    past.sort((a, b) => b.timestamp - a.timestamp);
+    const ordered = state.activeMonth === getCurrentYearMonth()
+      ? [...activeOrFuture, ...past]
+      : [...list].sort((a, b) => a.timestamp - b.timestamp);
+
+    workspace.innerHTML = `
+      <div class="matches-feed">
+        ${renderDateSubgroups(ordered, todayKey, tomorrowKey, nowMs, t)}
+      </div>
+    `;
+    return;
+  }
+
+  if (state.groupMode === 'league') {
+    const statusWeight = s => (s === 'live' ? 0 : (s === 'upcoming' ? 1 : 2));
+    const sections = LEAGUES.map(lg => {
+      const items = list.filter(m => m.leagueSlug === lg.slug);
+      if (items.length === 0) return '';
+      items.sort((a, b) => {
+        const w = statusWeight(a.status) - statusWeight(b.status);
+        if (w !== 0) return w;
+        if (a.status === 'results') return b.timestamp - a.timestamp;
+        return a.timestamp - b.timestamp;
+      });
+      const hasLive = items.some(m => m.status === 'live');
+      return `
+        <section class="status-zone">
+          <div class="zone-header ${hasLive ? 'is-live-zone' : ''}">
+            <div class="zone-title-wrap">
+              <span class="league-crest-box" aria-hidden="true"><img class="league-crest-img" src="${escapeHtml(lg.logo)}" alt="" loading="eager"></span>
+              <h2 class="zone-heading">${escapeHtml(getLeagueName(lg.slug))}</h2>
+            </div>
+            <span class="zone-count-pill">${items.length} ${escapeHtml(t.filters.matchesCount)}</span>
+          </div>
+          <div class="matches-grid">
+            ${items.map(m => renderMatchCard(m, nowMs)).join('')}
+          </div>
+        </section>
+      `;
+    }).filter(Boolean).join('');
+
+    workspace.innerHTML = `<div class="matches-feed">${sections}</div>`;
+    return;
+  }
+
+  // Default Smart Status Zones: Live -> Upcoming (Soonest First) -> Finished (Newest First)
+  const liveList = list.filter(m => m.status === 'live').sort((a, b) => a.timestamp - b.timestamp);
+  const upcomingList = list.filter(m => m.status === 'upcoming').sort((a, b) => a.timestamp - b.timestamp);
+  const finishedList = list.filter(m => m.status === 'results').sort((a, b) => b.timestamp - a.timestamp);
+
+  const zonesHtml = [];
+
+  if (liveList.length > 0) {
+    zonesHtml.push(`
+      <section class="status-zone">
+        <div class="zone-header is-live-zone">
+          <div class="zone-title-wrap">
+            <span class="zone-icon" aria-hidden="true">${iconSvg('radio')}</span>
+            <h2 class="zone-heading">${escapeHtml(t.zones.live)}</h2>
+          </div>
+          <span class="zone-count-pill">${liveList.length} ${escapeHtml(t.filters.matchesCount)}</span>
+        </div>
+        <div class="matches-grid">
+          ${liveList.map(m => renderMatchCard(m, nowMs)).join('')}
+        </div>
+      </section>
+    `);
+  }
+
+  if (upcomingList.length > 0) {
+    zonesHtml.push(`
+      <section class="status-zone">
+        <div class="zone-header is-up-zone">
+          <div class="zone-title-wrap">
+            <span class="zone-icon" aria-hidden="true">${iconSvg('clock')}</span>
+            <h2 class="zone-heading">${escapeHtml(t.zones.upcoming)}</h2>
+          </div>
+          <span class="zone-count-pill">${upcomingList.length} ${escapeHtml(t.filters.matchesCount)}</span>
+        </div>
+        <div class="zone-subgroups">
+          ${renderDateSubgroups(upcomingList, todayKey, tomorrowKey, nowMs, t)}
+        </div>
+      </section>
+    `);
+  }
+
+  if (finishedList.length > 0) {
+    zonesHtml.push(`
+      <section class="status-zone">
+        <div class="zone-header">
+          <div class="zone-title-wrap">
+            <span class="zone-icon" aria-hidden="true">${iconSvg('check')}</span>
+            <h2 class="zone-heading">${escapeHtml(t.zones.results)}</h2>
+          </div>
+          <span class="zone-count-pill">${finishedList.length} ${escapeHtml(t.filters.matchesCount)}</span>
+        </div>
+        <div class="zone-subgroups">
+          ${renderDateSubgroups(finishedList, todayKey, tomorrowKey, nowMs, t)}
+        </div>
+      </section>
+    `);
+  }
+
+  workspace.innerHTML = `<div class="matches-feed">${zonesHtml.join('')}</div>`;
 }
 
 function buildStandingsRowsHtml(tableData) {
@@ -1980,9 +2293,14 @@ async function openMatchModal(matchId) {
   const zoned = toZonedParts(match.timestamp);
 
   const scoreText = match.status === 'upcoming' ? zoned.timeDisplay : `${match.homeScore} – ${match.awayScore}`;
-  let subText = t.card.upcoming;
-  if (match.status === 'live') subText = match.clock || t.nav.live;
-  else if (match.status === 'results') {
+  let subText = formatUpcomingBadge(match, Date.now());
+  let modalProgressHtml = '';
+  if (match.status === 'live') {
+    const periodLbl = getLivePeriodLabel(match);
+    subText = match.clock ? `${match.clock} ${periodLbl}` : periodLbl;
+    const pct = computeLiveProgress(match).toFixed(3);
+    modalProgressHtml = `<div class="live-progress-track" aria-hidden="true"><div class="live-progress-fill" style="transform:scaleX(${pct})"></div></div>`;
+  } else if (match.status === 'results') {
     if (match.isPens && match.homeShootout !== null && match.awayShootout !== null) {
       subText = `${t.card.pen}: ${match.homeShootout} – ${match.awayShootout}`;
     } else if (match.isAet) {
@@ -2017,6 +2335,7 @@ async function openMatchModal(matchId) {
           <div class="ms-center">
             <span class="ms-score">${escapeHtml(scoreText)}</span>
             <span class="ms-sub ${match.status === 'live' ? 'is-live' : ''}">${escapeHtml(subText)}</span>
+            ${modalProgressHtml}
           </div>
           <div class="ms-team">
             <img class="ms-crest" src="${escapeHtml(match.awayLogo)}" alt="${escapeHtml(match.awayName)}">
@@ -2235,9 +2554,29 @@ function bindEvents() {
       return;
     }
 
+    const statusTileBtn = e.target.closest('[data-status-tile]');
+    if (statusTileBtn) {
+      const target = statusTileBtn.dataset.statusTile;
+      if (state.view === 'live') {
+        if (target !== 'live') {
+          state.view = 'matches';
+          state.statusFilter = target;
+          updateHeaderAndChrome();
+          renderAll();
+        }
+      } else {
+        state.statusFilter = state.statusFilter === target ? 'all' : target;
+        renderSpotlight();
+        renderToolbar();
+        renderMatchesWorkspace(document.getElementById('workspace'));
+      }
+      return;
+    }
+
     const timeframeBtn = e.target.closest('[data-timeframe-chip]');
     if (timeframeBtn) {
       state.timeframe = timeframeBtn.dataset.timeframeChip;
+      renderSpotlight();
       renderToolbar();
       renderMatchesWorkspace(document.getElementById('workspace'));
       return;
@@ -2250,13 +2589,6 @@ function bindEvents() {
 
     if (e.target.closest('#next-month-btn')) {
       switchMonth(1);
-      return;
-    }
-
-    if (e.target.closest('#sort-toggle-btn')) {
-      state.sortOrder = state.sortOrder === 'oldest' ? 'newest' : 'oldest';
-      renderToolbar();
-      renderMatchesWorkspace(document.getElementById('workspace'));
       return;
     }
 
@@ -2290,6 +2622,7 @@ function bindEvents() {
 
     if (e.target.closest('#expand-month-btn')) {
       state.timeframe = 'month';
+      renderSpotlight();
       renderToolbar();
       renderMatchesWorkspace(document.getElementById('workspace'));
       return;
@@ -2425,6 +2758,11 @@ function bindEvents() {
   document.addEventListener('change', e => {
     if (e.target.id === 'status-filter-select') {
       state.statusFilter = e.target.value;
+      renderSpotlight();
+      renderMatchesWorkspace(document.getElementById('workspace'));
+    } else if (e.target.id === 'group-mode-select') {
+      state.groupMode = e.target.value;
+      savePref(STORAGE_KEYS.groupMode, state.groupMode);
       renderMatchesWorkspace(document.getElementById('workspace'));
     }
   });
